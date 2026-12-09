@@ -13,7 +13,9 @@ packages/
   battle-state/         estado com proveniência revelado/inferido/desconhecido
   simulator-adapter/    batalhas offline com @pkmn/sim (seed fixa)
   showdown-connector/   WebSocket somente leitura (join/leave)
+apps/live-coach/        interface React somente leitura (Vite)
 fixtures/synthetic/     logs SINTÉTICOS versionados com metadados
+fixtures/live-local/    logs REAIS de servidor Showdown local (não ladder)
 docs/                   ADRs e status da fase
 ```
 
@@ -21,14 +23,17 @@ docs/                   ADRs e status da fase
 
 ```bash
 npm install
-npm test              # testes unitários e de integração local
+npm test              # testes unitários (integração local é pulada sem servidor)
 npm run typecheck
+npm run live-coach    # prévia da interface somente leitura (porta 5173)
 npm run fixtures:regenerate   # somente se o simulador mudar de propósito
 ```
 
-Integração com servidor Showdown real (opcional):
+Integração com servidor Showdown local (opcional; o teste recusa hosts que não sejam localhost):
 
 ```bash
+cd <instalação de pokemon-showdown@0.11.11>
+node pokemon-showdown start --no-security        # porta 8000
 SHOWDOWN_TEST_URL=ws://127.0.0.1:8000/showdown/websocket npm test
 ```
 

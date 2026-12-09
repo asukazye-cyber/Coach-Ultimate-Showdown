@@ -45,12 +45,22 @@ foi usado. Não há replays oficiais acessíveis no sandbox (ver "Dados").
 8. **Estado mutável com clonagem explícita.** `applyEvent` muta por desempenho.
    `cloneBattleState` existe para busca em árvore (Fase 3).
 
-9. **Adiados:** SQLite (Node 22 traz `node:sqlite` experimental; a escolha
-   definitiva fica para quando houver persistência), Python/ML (Fase 6),
-   interface React (ver `docs/foundation-v1.md`).
+9. **Mensagens do protocolo cobertas pela lista oficial.** A cobertura é
+   verificada contra `sim/SIM-PROTOCOL.md` (teste `coverage.test.ts`). Mensagens
+   válidas sem modelagem viram `info`, nunca `unknown`.
+
+10. **Interface React somente leitura.** Funções puras (`view-model.ts`)
+    separadas dos componentes. Nenhum controle de decisão. Os testes verificam a
+    ausência de botões e de comandos de decisão no HTML.
+
+11. **Adiados:** SQLite (Node 22 traz `node:sqlite` experimental; a escolha
+    definitiva fica para quando houver persistência) e Python/ML (Fase 6).
 
 ## Dados
 
+- Logs reais versionados em `fixtures/live-local/` vêm de partidas entre
+  clientes de teste no servidor oficial local. São reais, mas não replays de
+  jogadores humanos.
 - Não há repositório público de replays identificado nem acessível: não
   encontrei `smogon/pokemon-showdown-replays` (404); `replay.pokemonshowdown.com`
   está fora da allowlist do sandbox. `jamesrcode/project-red-data` não tem
