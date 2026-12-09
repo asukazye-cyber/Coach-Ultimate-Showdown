@@ -10,5 +10,9 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     }
+  },
+  "devDependencies": {
+    "@coach/battle-parser": "*",
+    "@coach/battle-state": "*"
   }
 }
