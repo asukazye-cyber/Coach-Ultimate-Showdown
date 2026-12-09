@@ -1,0 +1,30 @@
+{
+  "name": "coach-ultimate-showdown",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plataforma independente de inteligência competitiva Pokémon integrada ao Pokémon Showdown",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "fixtures:regenerate": "GENERATE_FIXTURES=1 vitest run packages/simulator-adapter/test/fixtures.test.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/ws": "^8.18.2",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
+  },
+  "dependencies": {
+    "@pkmn/dex": "^0.11.2",
+    "@pkmn/sim": "^0.11.2",
+    "ws": "^8.23.1"
+  }
+}
