@@ -222,3 +222,4 @@ function safeDesc(r: { desc: (err?: boolean) => string; range: () => [number, nu
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
+export * from './cache';
