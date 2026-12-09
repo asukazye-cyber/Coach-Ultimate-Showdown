@@ -1,0 +1,19 @@
+{
+  "name": "pikachu-charizard-vs-gengar-garchomp-s2",
+  "synthetic": true,
+  "simulator": "0.11.2",
+  "formatid": "gen9customgame",
+  "seed": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "teams": {
+    "p1": "teams/team-a.txt",
+    "p2": "teams/team-b.txt"
+  },
+  "winner": "p2",
+  "turns": 5,
+  "decisions": 14
+}
