@@ -1,8 +1,9 @@
 # Coach-Ultimate-Showdown
 
 Plataforma independente de inteligência competitiva Pokémon, integrada ao
-Pokémon Showdown. Estado atual: **Fase 1 (Foundation) em andamento**. Veja
-`docs/foundation-v1.md` para critérios, evidências e limitações.
+Pokémon Showdown. Estado atual: **Fase 1 (Foundation) concluída** e **Fase 2 (Battle Intelligence)
+concluída**. Veja `docs/foundation-v1.md` e `docs/phase-2.md` para critérios,
+evidências e limitações.
 
 ## Estrutura
 
@@ -13,6 +14,8 @@ packages/
   battle-state/         estado com proveniência revelado/inferido/desconhecido
   simulator-adapter/    batalhas offline com @pkmn/sim (seed fixa)
   showdown-connector/   WebSocket somente leitura (join/leave)
+  damage-engine/        dano com @smogon/calc, faixas sobre incerteza (Fase 2)
+  speed-engine/         velocidade com faixas e ordem indeterminada (Fase 2)
 apps/live-coach/        interface React somente leitura (Vite)
 fixtures/synthetic/     logs SINTÉTICOS versionados com metadados
 fixtures/live-local/    logs REAIS de servidor Showdown local (não ladder)
