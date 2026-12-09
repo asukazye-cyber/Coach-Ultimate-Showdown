@@ -5,12 +5,14 @@
   "description": "Plataforma independente de inteligência competitiva Pokémon integrada ao Pokémon Showdown",
   "type": "module",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
-    "fixtures:regenerate": "GENERATE_FIXTURES=1 vitest run packages/simulator-adapter/test/fixtures.test.ts"
+    "fixtures:regenerate": "GENERATE_FIXTURES=1 vitest run packages/simulator-adapter/test/fixtures.test.ts",
+    "live-coach": "npm run dev --workspace @coach/live-coach"
   },
   "engines": {
     "node": ">=22"
@@ -18,13 +20,19 @@
   "license": "UNLICENSED",
   "devDependencies": {
     "@types/node": "^22.20.7",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
     "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^4.7.0",
     "typescript": "^5.9.3",
+    "vite": "^5.4.21",
     "vitest": "^2.1.9"
   },
   "dependencies": {
     "@pkmn/dex": "^0.11.2",
     "@pkmn/sim": "^0.11.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "ws": "^8.23.1"
   }
 }

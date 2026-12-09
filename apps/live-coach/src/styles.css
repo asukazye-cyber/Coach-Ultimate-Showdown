@@ -1,0 +1,12 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1d2330; }
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; box-sizing: border-box; }
+section, article { background: #fff; border: 1px solid #d9dee7; border-radius: 8px; padding: 12px; margin: 12px 0; }
+.fields { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 16px; }
+.field-label { color: #566173; }
+.badge { font-size: 11px; padding: 1px 6px; border-radius: 10px; border: 1px solid; }
+.badge-revealed { background: #e7f5ec; border-color: #2e8b57; color: #1d5e3a; }
+.badge-inferred { background: #fff4df; border-color: #b7791f; color: #7a4f0a; }
+.badge-unknown { background: #eef0f4; border-color: #8a94a6; color: #4a5263; font-style: italic; }
+.fainted { opacity: 0.6; }
+.readonly-note { color: #566173; font-size: 13px; }
