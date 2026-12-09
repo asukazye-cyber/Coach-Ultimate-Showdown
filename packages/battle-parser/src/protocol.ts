@@ -53,6 +53,8 @@ export type BattleEvent =
   | { type: 'start' }
   | { type: 'turn'; turn: number }
   | { type: 'switch'; pokemon: PokemonRef; details: Details; hp: HpStatus; drag: boolean }
+  /** Mudança de forma (ex.: Mimikyu-Busted). `hp` é opcional no protocolo. */
+  | { type: 'detailschange'; pokemon: PokemonRef; details: Details; hp?: HpStatus }
   | { type: 'move'; pokemon: PokemonRef; move: string; target?: PokemonRef; raw: string }
   | { type: 'cant'; pokemon: PokemonRef; reason: string; move?: string }
   | { type: 'faint'; pokemon: PokemonRef }
@@ -65,6 +67,13 @@ export type BattleEvent =
   | { type: 'item'; pokemon: PokemonRef; item: string }
   | { type: 'enditem'; pokemon: PokemonRef; item: string }
   | { type: 'ability'; pokemon: PokemonRef; ability: string }
+  | { type: 'sethp'; pokemon: PokemonRef; hp: number }
+  | { type: 'formechange'; pokemon: PokemonRef; species: string; hp?: HpStatus }
+  | { type: 'replace'; pokemon: PokemonRef; details: Details; hp: HpStatus }
+  | { type: 'clearboost'; pokemon: PokemonRef }
+  | { type: 'clearallboost' }
+  | { type: 'setboost'; pokemon: PokemonRef; stat: string; amount: number }
+  | { type: 'cureteam'; pokemon: PokemonRef }
   | { type: 'weather'; weather: string }
   | { type: 'win'; winner: string }
   | { type: 'tie' }
@@ -78,47 +87,68 @@ export type BattleEvent =
 
 /** Mensagens válidas que não alteram o estado modelado nesta versão. */
 const INFO_COMMANDS = new Set([
+  // Sem efeito modelado nesta versão (lista oficial: sim/SIM-PROTOCOL.md).
   '',
   'upkeep',
-  '-crit',
-  '-supereffective',
-  '-resisted',
-  '-immune',
-  '-miss',
-  '-fail',
-  '-notarget',
-  '-activate',
-  '-start',
-  '-end',
-  '-sidestart',
-  '-sideend',
-  '-fieldstart',
-  '-fieldend',
-  '-message',
-  '-hint',
-  '-anim',
-  '-singleturn',
-  '-singlemove',
-  '-prepare',
-  '-mustrecharge',
-  '-formechange',
-  '-zpower',
-  '-zbroken',
-  '-mega',
-  '-terastallize',
-  'request',
-  'j',
-  'l',
+  'init',
+  'title',
+  'deinit',
+  'rated',
+  'rule',
   'inactive',
   'inactiveoff',
-  'rule',
-  'message',
-  'bigerror',
   'error',
+  'j',
+  'l',
+  'request',
   'html',
   'raw',
   'uhtml',
+  'message',
+  'bigerror',
   'seed',
+  '-activate',
+  '-anim',
+  '-block',
+  '-burst',
+  '-center',
+  '-clearnegativeboost',
+  '-clearpositiveboost',
+  '-combine',
+  '-copyboost',
+  '-crit',
+  '-endability',
+  '-end',
+  '-fail',
+  '-fieldactivate',
+  '-fieldend',
+  '-fieldstart',
+  '-hint',
+  '-hitcount',
+  '-immune',
+  '-invertboost',
+  '-mega',
+  '-message',
+  '-miss',
+  '-mustrecharge',
+  '-nothing',
+  '-notarget',
+  '-prepare',
+  '-primal',
+  '-resisted',
+  '-sideend',
+  '-sidestart',
+  '-singlemove',
+  '-singleturn',
+  '-start',
+  '-supereffective',
+  '-swapboost',
+  '-swapsideconditions',
+  '-transform',
+  '-waiting',
+  '-zbroken',
+  '-zpower',
+  'swap',
 ]);
 
 const SIDE_RE = /^(p[1-4])([a-z])?:\s?(.*)$/;
@@ -218,6 +248,45 @@ export function parseLine(line: string): BattleEvent {
         hp: parseHpStatus(f[3]),
         drag: cmd === 'drag',
       };
+    }
+    case '-sethp': {
+      const pokemon = ref(f[1]);
+      const hp = Number(f[2]);
+      return pokemon && Number.isFinite(hp) ? { type: 'sethp', pokemon, hp } : unknown;
+    }
+    case '-formechange': {
+      const pokemon = ref(f[1]);
+      if (!pokemon || !f[2]) return unknown;
+      const event: BattleEvent = { type: 'formechange', pokemon, species: f[2] };
+      if (f[3]) event.hp = parseHpStatus(f[3]);
+      return event;
+    }
+    case 'replace': {
+      const pokemon = ref(f[1]);
+      if (!pokemon || f[2] === undefined || f[3] === undefined) return unknown;
+      return { type: 'replace', pokemon, details: parseDetails(f[2]), hp: parseHpStatus(f[3]) };
+    }
+    case '-clearboost': {
+      const pokemon = ref(f[1]);
+      return pokemon ? { type: 'clearboost', pokemon } : unknown;
+    }
+    case '-clearallboost':
+      return { type: 'clearallboost' };
+    case '-setboost': {
+      const pokemon = ref(f[1]);
+      if (!pokemon || !f[2]) return unknown;
+      return { type: 'setboost', pokemon, stat: f[2], amount: Number(f[3]) };
+    }
+    case '-cureteam': {
+      const pokemon = ref(f[1]);
+      return pokemon ? { type: 'cureteam', pokemon } : unknown;
+    }
+    case 'detailschange': {
+      const pokemon = ref(f[1]);
+      if (!pokemon || f[2] === undefined) return unknown;
+      const event: BattleEvent = { type: 'detailschange', pokemon, details: parseDetails(f[2]) };
+      if (f[3]) event.hp = parseHpStatus(f[3]);
+      return event;
     }
     case 'move': {
       const pokemon = ref(f[1]);

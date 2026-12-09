@@ -213,6 +213,11 @@ export function applyEvent(state: BattleState, event: BattleEvent): void {
       applyHp(p, event.hp);
       return;
     }
+    case 'detailschange': {
+      const { pokemon } = findOrCreate(state, event.pokemon, event.details);
+      if (event.hp) applyHp(pokemon, event.hp);
+      return;
+    }
     case 'move': {
       const { pokemon } = findOrCreate(state, event.pokemon);
       if (!pokemon.moves.some((m) => m.name === event.move)) {
@@ -262,6 +267,45 @@ export function applyEvent(state: BattleState, event: BattleEvent): void {
     case 'ability': {
       const { pokemon } = findOrCreate(state, event.pokemon);
       pokemon.ability = revealed(event.ability);
+      return;
+    }
+    case 'sethp': {
+      const { pokemon } = findOrCreate(state, event.pokemon);
+      const max = pokemon.hp.value?.max ?? event.hp;
+      pokemon.hp = revealed({ current: event.hp, max });
+      pokemon.fainted = event.hp === 0;
+      return;
+    }
+    case 'formechange': {
+      const { pokemon } = findOrCreate(state, event.pokemon);
+      pokemon.species = revealed(event.species);
+      if (event.hp) applyHp(pokemon, event.hp);
+      return;
+    }
+    case 'replace': {
+      const { pokemon } = findOrCreate(state, event.pokemon, event.details);
+      applyHp(pokemon, event.hp);
+      return;
+    }
+    case 'clearboost': {
+      const { pokemon } = findOrCreate(state, event.pokemon);
+      pokemon.boosts = {};
+      return;
+    }
+    case 'clearallboost': {
+      for (const side of Object.values(state.sides)) {
+        for (const p of side?.team ?? []) p.boosts = {};
+      }
+      return;
+    }
+    case 'setboost': {
+      const { pokemon } = findOrCreate(state, event.pokemon);
+      pokemon.boosts[event.stat] = event.amount;
+      return;
+    }
+    case 'cureteam': {
+      const { side } = findOrCreate(state, event.pokemon);
+      for (const p of side.team) p.status = revealed('');
       return;
     }
     case 'weather':
