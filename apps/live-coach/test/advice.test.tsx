@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { AdvicePanel } from '../src/AdvicePanel';
+import { adviceRowsFromLog } from '../src/advice-view';
+
+const LOG = readFileSync(resolve(__dirname, '../../../fixtures/live-local/battle-gen9randombattle-2.log'), 'utf8');
+
+describe('sugestões do coach na interface (somente leitura)', () => {
+  const rows = adviceRowsFromLog(LOG);
+
+  it('uma linha por pedido de decisão ou pulo (espera não aparece)', () => {
+    const nonWait = LOG.split('\n').filter((l) => l.startsWith('|request|')).filter((l) => !l.includes('"wait":true')).length;
+    expect(rows).toHaveLength(nonWait);
+  });
+
+  it('turno 1 (adversário sem golpe observado) aparece com confiança baixa e a razão', () => {
+    const first = rows.find((r) => r.turn === 1)!;
+    expect(first.tone).toBe('weak');
+    expect(first.details.some((d) => d.includes('confiança baixa'))).toBe(true);
+  });
+
+  it('trocas forçadas aparecem como sem sugestão, com o motivo', () => {
+    const skipped = rows.filter((r) => r.tone === 'skipped');
+    expect(skipped.length).toBe(5);
+    expect(skipped.every((r) => r.details[0]!.includes('troca forçada'))).toBe(true);
+  });
+
+  it('o painel renderiza sem botões e declara que nada é enviado', () => {
+    const html = renderToStaticMarkup(<AdvicePanel rows={rows} />);
+    expect(html).toContain('somente leitura');
+    expect(html).toContain('Nada é enviado');
+    expect(html).not.toMatch(/<button/i);
+    expect(html).toContain('Sugestão:');
+  });
+
+  it('painel vazio informa que não há pedido de decisão', () => {
+    const html = renderToStaticMarkup(<AdvicePanel rows={[]} />);
+    expect(html).toContain('Nenhum pedido de decisão');
+  });
+});

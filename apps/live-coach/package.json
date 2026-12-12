@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@coach/battle-parser": "*",
-    "@coach/battle-state": "*"
+    "@coach/battle-state": "*",
+    "@coach/coach-engine": "*"
   }
 }

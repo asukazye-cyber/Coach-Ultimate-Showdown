@@ -79,3 +79,13 @@ que decide).
 - **O log real continua ignorado pelo Git** (`*.log` no `.gitignore`). Para
   regenerar, veja `fixtures/live-local/README.md`. Um clone novo precisa regravar o log
   antes de rodar a suíte de logs reais.
+
+## 4b (parcial): sugestões na interface
+
+- `apps/live-coach/src/advice-view.ts` e `AdvicePanel.tsx`: painel "Sugestões do coach
+  (somente leitura)" com uma linha por pedido de decisão, confiança baixa quando o
+  adversário não tem golpe observado, motivo de cada pulo e suposições.
+- O cálculo roda só ao clicar em "Calcular sugestões do coach" (um log inteiro leva alguns segundos).
+- Testes: `apps/live-coach/test/advice.test.tsx` (5 testes). Build de produção ok.
+- **Ainda não feito (4b):** ponte WebSocket para atualização ao vivo e conexão de partida
+  real na interface. Depende de decisão sobre como o jogador conecta a própria conta (ver mensagem de status).
