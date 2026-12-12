@@ -29,10 +29,11 @@ describe('sugestões do coach na interface (somente leitura)', () => {
     expect(first.details[0]).toContain('confiança baixa');
   });
 
-  it('trocas forçadas aparecem como sem sugestão, com o motivo', () => {
-    const skipped = rows.filter((r) => r.tone === 'skipped');
-    expect(skipped.length).toBe(5);
-    expect(skipped.every((r) => r.details[0]!.includes('troca forçada'))).toBe(true);
+  it('trocas forçadas aparecem como troca por heurística, nunca como jogada', () => {
+    const switches = rows.filter((r) => r.headline.startsWith('Trocar para'));
+    expect(switches.length).toBe(5);
+    expect(switches.every((r) => r.tone === 'weak')).toBe(true);
+    expect(switches.every((r) => r.details.some((d) => d.includes('heurística')))).toBe(true);
   });
 
   it('o painel renderiza sem botões e declara que nada é enviado', () => {

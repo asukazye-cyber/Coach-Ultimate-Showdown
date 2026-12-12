@@ -15,6 +15,8 @@ import { applyEvent, createBattleState, type BattleState } from '@coach/battle-s
 import { getMove, randbatsPrior } from '@coach/data';
 import { duelFromState, searchTurn, StateNotReadyError, type SearchReport } from '@coach/strategic-search';
 import { Dex } from '@pkmn/dex';
+import { chooseSwitch, type RequestPokemonLike } from './switch';
+export { chooseSwitch, type SwitchChoice, type RequestPokemonLike } from './switch';
 
 interface RequestMove {
   move: string;
@@ -38,6 +40,16 @@ export interface DecisionRequest {
 }
 
 export type Advice =
+  | {
+      status: 'switch';
+      turn: number;
+      /** Posição 1-based no time do pedido (`switch N`). */
+      slot: number;
+      species: string;
+      /** Heurística de troca (1 turno), NÃO busca. */
+      score: number;
+      notes: string[];
+    }
   | {
       status: 'suggested';
       turn: number;
@@ -141,7 +153,10 @@ export class CoachSession {
     if (req.wait) return null; // nada a decidir
     if (req.teamPreview) return this.push({ status: 'skipped', turn, reason: 'prévia de time: fora do escopo' });
     if (req.forceSwitch?.some(Boolean)) {
-      return this.push({ status: 'skipped', turn, reason: 'troca forçada: fora do escopo de golpe (3a)' });
+      const ourSideId = (req.side?.id ?? 'p1') as 'p1' | 'p2';
+      const choice = chooseSwitch(this.state, ourSideId, (req.side?.pokemon ?? []) as RequestPokemonLike[]);
+      if (!choice) return this.push({ status: 'skipped', turn, reason: 'troca forçada sem alternativa calculável' });
+      return this.push({ status: 'switch', turn, slot: choice.slot, species: choice.species, score: choice.score, notes: choice.notes });
     }
     if (!req.active || req.active.length === 0) {
       return this.push({ status: 'skipped', turn, reason: 'sem Pokémon ativo no pedido' });

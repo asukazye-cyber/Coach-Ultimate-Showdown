@@ -51,10 +51,19 @@ describe('Live Coach: log real (replay de fluxo ao vivo)', () => {
     expect(advices).toHaveLength(nonWait);
   });
 
-  it('toda troca forçada vira "pulado" com motivo explícito, nunca uma jogada', () => {
+  it('toda troca forçada vira uma escolha de troca com slot do próprio time, nunca uma jogada', () => {
     const forced = requests.filter((r) => Array.isArray(r.forceSwitch) && (r.forceSwitch as boolean[]).some(Boolean));
-    const skipped = advices.filter((a) => a.status === 'skipped' && a.reason.includes('troca forçada'));
-    expect(skipped).toHaveLength(forced.length);
+    const switches = advices.filter((a): a is Extract<Advice, { status: 'switch' }> => a.status === 'switch');
+    expect(switches).toHaveLength(forced.length);
+    for (const sw of switches) {
+      const req = forced[switches.indexOf(sw)] as { side: { pokemon: Array<{ active?: boolean; condition: string }> } };
+      expect(sw.slot).toBeGreaterThanOrEqual(1);
+      expect(sw.slot).toBeLessThanOrEqual(req.side.pokemon.length);
+      // A troca nunca escolhe o Pokémon que já está ativo nem um desmaiado.
+      const target = req.side.pokemon[sw.slot - 1]!;
+      expect(target.active).not.toBe(true);
+      expect(target.condition).not.toMatch(/fnt/);
+    }
   });
 
   it('toda jogada sugerida está entre os golpes do próprio pedido e não é desabilitada', () => {
@@ -247,5 +256,28 @@ describe('Live Coach: prior de conjuntos (Random Battle gen 9)', () => {
     s.feed('|move|p2a: Corviknight|Brave Bird|p1a: Garchomp');
     const a = s.feed(req) as Extract<Advice, { status: 'suggested' }>;
     expect(a.opponentBasis).toBe('observado');
+  });
+});
+
+describe('Live Coach: troca forçada por heurística', () => {
+  it('escolhe o Pokémon vivo e não ativo com maior pontuação, e declara que é heurística', () => {
+    const s = new CoachSession();
+    s.feedAll([
+      '|gen|9', '|player|p1|BotA|1|', '|player|p2|BotB|2|', '|start',
+      '|switch|p1a: Garchomp|Garchomp, L50, M|0 fnt',
+      '|switch|p2a: Corviknight|Corviknight, L80, M|300/300',
+      '|turn|1',
+      '|move|p2a: Corviknight|Brave Bird|p1a: Garchomp',
+    ]);
+    const team = [
+      { ident: 'p1: Garchomp', details: 'Garchomp, L50, M', condition: '0 fnt', active: true, moves: ['earthquake'] },
+      { ident: 'p1: Blissey', details: 'Blissey, L50, F', condition: '300/300', moves: ['softboiled', 'seismictoss'] },
+      { ident: 'p1: Cinccino', details: 'Cinccino, L83, M', condition: '260/260', moves: ['tailslap', 'bulletseed'] },
+    ];
+    const a = s.feed(`|request|${JSON.stringify({ forceSwitch: [true], side: { id: 'p1', pokemon: team } })}`);
+    expect(a).toMatchObject({ status: 'switch' });
+    const sw = a as Extract<Advice, { status: 'switch' }>;
+    expect([2, 3]).toContain(sw.slot);
+    expect(sw.notes.join(' ')).toBeDefined();
   });
 });

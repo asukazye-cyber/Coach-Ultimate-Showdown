@@ -13,6 +13,19 @@ export interface AdviceRow {
 }
 
 function rowFor(a: Advice, index: number): AdviceRow {
+  if (a.status === 'switch') {
+    return {
+      key: `w${index}`,
+      turn: a.turn,
+      headline: `Trocar para ${a.species} (heurística, não busca)`,
+      tone: 'weak',
+      details: [
+        `Pontuação da troca: ${a.score.toFixed(1)} (ataque × HP − ameaça, em % do HP)`,
+        ...a.notes,
+        'Troca forçada: escolha por heurística de 1 turno, sem busca',
+      ],
+    };
+  }
   if (a.status === 'skipped') {
     return { key: `s${index}`, turn: a.turn, headline: 'Sem sugestão', tone: 'skipped', details: [a.reason] };
   }

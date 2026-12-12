@@ -106,7 +106,7 @@ que decide).
   O coach escolhe a jogada; **quem envia é o harness de teste**, no servidor local.
   O coach em si não envia nada. Não é ladder, não conecta ao Showdown público.
 - Adversário base: sempre `default` (um jogador trivial).
-- Resultado (`docs/evidence/coach-eval-local.json`): **coach 57 × 3 base, em 60 partidas**.
+- Resultado (`docs/evidence/coach-eval-local-v1.json`): **coach 57 × 3 base, em 60 partidas**.
   Taxa 95%, intervalo de Wilson 95%: 86,3%–98,3%.
 - Decisões: 1.539 seguindo a sugestão do coach e 271 caindo em `default`
   (principalmente trocas forçadas, que o coach não modela).
@@ -122,3 +122,33 @@ que decide).
 
 Próximo passo para medir de verdade: baseline "maior dano esperado" (greedy) e,
 depois, comparar variantes do coach contra ele.
+
+## Avaliação offline: versões e resultados (servidor local, sem ladder)
+
+Todas as partidas são Random Battle gen 9 no servidor local `pokemon-showdown@0.11.11`.
+O coach escolhe a jogada; o harness de teste envia. O coach não envia nada.
+
+| Versão | Oponente | Partidas | Coach venceu | Taxa | IC95% (Wilson) | Arquivo |
+|---|---|---|---|---|---|---|
+| v1 (sem troca) | `default` (trivial) | 60 | 57 | 95% | 86–98% | `coach-eval-local-v1.json` |
+| v1 (sem troca) | greedy, troca = `default` | 100 | 52 | 52% | 42–62% | `coach-eval-local-vs-greedy-v1.json` |
+| v2 (troca por heurística) | greedy, troca = mesma heurística | 100 | 33 | 33% | 25–43% | `coach-eval-local-vs-greedy-v2.json` |
+
+**Como ler a tabela**
+- A v1 vs `default` (95%) é enganosa: o oponente é trivial.
+- A v1 vs greedy e a v2 vs greedy **não são comparáveis entre si**: na v2 o greedy também
+  passou a trocar pela heurística, então ficou mais forte. O confronto válido é a v2:
+  **a busca de movimentos perde para "maior dano esperado" com a mesma regra de troca.**
+- A v2 fez 489 trocas pela heurística e só 2 caíram no `default` (contra 476 na v1).
+
+**Hipóteses não testadas (não ajustei nada com base neste resultado, para não superajustar):**
+- O objetivo da busca (diferença de HP em 1 turno, com resposta do adversário no pior caso
+  por hipótese) pode não corresponder a ganhar partidas: o greedy não se preocupa com a
+  resposta e pode ganhar pelo ritmo de dano.
+- O pior caso sobre o pool inteiro de golpes (prior) pode ser conservador demais.
+- A heurística de troca é de 1 turno e também não é validada isoladamente.
+
+**Próximo passo sensato:** separar as duas causas com experimentos controlados (busca só
+com golpes observados; objetivo alternativo), sempre com um conjunto de partidas novo
+para não ajustar no mesmo resultado. Até lá, o coach **não deve ser apresentado como
+superior ao baseline greedy**.
