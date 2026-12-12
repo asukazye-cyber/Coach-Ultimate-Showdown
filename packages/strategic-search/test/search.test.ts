@@ -173,3 +173,22 @@ describe('validação (critério 7)', () => {
     expect(() => searchTurn(duel({ usMoves: ['Roost'] }))).toThrow(/ofensivo/);
   });
 });
+
+describe('variantes do modelo de resposta (avaliação)', () => {
+  it('média sobre respostas nunca é pior que o pior caso (min ≤ média)', () => {
+    const hyp: Hypothesis = { id: 'x', weight: 1, combatant: pikachu, moves: ['Thunderbolt', 'Volt Tackle', 'Quick Attack'], speed: pikaFast };
+    const input = duel({ hypotheses: [hyp], themHp: 0.5, usMoves: ['Earthquake'] });
+    const worst = searchTurn(input, { opponent: 'worst' }).decisions.mid.values['Earthquake']!;
+    const avg = searchTurn(input, { opponent: 'average' }).decisions.mid.values['Earthquake']!;
+    expect(avg).toBeGreaterThanOrEqual(worst - 1e-12);
+  });
+
+  it("sem resposta ('none') ignora o golpe do adversário", () => {
+    // Ice Beam é super efetivo contra Garchomp (Dragão/Terra); Thunderbolt seria imune.
+    const hyp: Hypothesis = { id: 'x', weight: 1, combatant: pikachu, moves: ['Ice Beam'], speed: pikaFast };
+    const input = duel({ hypotheses: [hyp], themHp: 1, usMoves: ['Quick Attack'], usHp: 0.01 });
+    const none = searchTurn(input, { opponent: 'none' }).decisions.mid.values['Quick Attack']!;
+    const worst = searchTurn(input, { opponent: 'worst' }).decisions.mid.values['Quick Attack']!;
+    expect(none).toBeGreaterThan(worst);
+  });
+});

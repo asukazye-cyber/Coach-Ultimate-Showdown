@@ -152,3 +152,57 @@ O coach escolhe a jogada; o harness de teste envia. O coach não envia nada.
 com golpes observados; objetivo alternativo), sempre com um conjunto de partidas novo
 para não ajustar no mesmo resultado. Até lá, o coach **não deve ser apresentado como
 superior ao baseline greedy**.
+
+## Variantes do modelo de resposta do adversário (experimento controlado)
+
+Objetivo: testar as hipóteses acima sem mudar o padrão. A variante é opção explícita
+(`searchTurn(input, { opponent })` e `new CoachSession({ opponent })`); o padrão continua `worst`
+(conservador, igual à 3a/4a).
+
+- `worst` (padrão): mínimo sobre as respostas do adversário, por hipótese.
+- `average`: média uniforme sobre as respostas (o adversário joga ao acaso).
+- `none`: o adversário não responde; só nosso golpe age (ablação, mede quanto a resposta agrega).
+
+**Protocolo.** Ajuste: 60 partidas por variante contra greedy (troca pela mesma heurística).
+Escolhida a variante de maior taxa no ajuste, validação: 100 partidas novas, sem reuso dos
+dados de ajuste. O servidor local não aceita semente; a separação é temporal.
+
+| Etapa | Variante | Oponente | Partidas | Coach venceu | Taxa | IC95% (Wilson) | Arquivo |
+|---|---|---|---|---|---|---|---|
+| ajuste | `worst` | greedy | 60 | 30 | 50% | 38–62% | `coach-eval-greedy-worst-tune.json` |
+| ajuste | `average` | greedy | 60 | 31 | 52% | 39–64% | `coach-eval-greedy-average-tune.json` |
+| ajuste | `none` | greedy | 60 | 26 | 43% | 32–56% | `coach-eval-greedy-none-tune.json` |
+| validação | `average` | greedy | 100 | 54 | 54% | 44–63% | `coach-eval-greedy-average-validate.json` |
+| validação | `worst` | greedy | 100 | 44 | 44% | 35–54% | `coach-eval-greedy-worst-validate.json` |
+
+**Como ler a tabela**
+- A `none` não foi para validação: ficou atrás no ajuste e o protocolo só valida a melhor.
+- A `average` ficou à frente da `worst` em validação por 10 pontos, mas os IC95% se sobrepõem.
+  **Isso não prova que `average` é melhor.** Não troquei o padrão com base nisso.
+- A `worst` ficou em 50% no ajuste e 44% na validação, contra 33% (100 partidas) da v2 em
+  experimento anterior. Mesmo código de busca, amostras diferentes: a variação entre
+  amostras de ~60–100 partidas é de pelo menos 10 pontos. Qualquer diferença menor que isso
+  não deve ser lida como efeito.
+
+**Hipóteses, situação após o experimento**
+1. Minimax conservador é mais pessimista que o necessário: **sugestivo, não confirmado**
+   (`average` à frente, sem significância).
+2. Adversário joga de forma média, não no pior caso: **mesma evidência da 1**, porque
+   `average` é exatamente essa suposição.
+3. Resposta modelada agrega valor: **sugestivo** (`none` 43% ≤ `worst` 50% no ajuste),
+   sem validação própria.
+
+**Conclusão até aqui.** Nenhuma variante mostrou vantagem sobre o greedy com significância.
+O coach ainda **não deve ser apresentado como superior ao baseline greedy**. Os próximos passos
+são mais partidas por variante (o intervalo atual é largo demais para 10 pontos) e a validação
+da `none` se ela for candidata. Também está em aberto a heurística de troca, que não foi
+validada isoladamente.
+
+## Correção: `Deoxys-Normal` no motor de dano
+
+O `@smogon/calc` não aceitava `Deoxys-Normal` e lançava `TypeError` em `new Pokemon`. Isso
+derrubava o teste ao vivo (timeout). A causa: `Dex.species.get('Deoxys-Normal')` resolve para a
+entrada da base `Deoxys`, e a guarda de `calcSpeciesName` devolvia o nome original sem checar.
+Agora, quando o Dex resolve um alias para a própria base, o nome da base é usado. Formas com
+entrada própria (ex.: `Arceus-Fire`, que tem stats iguais e tipo diferente) não são trocadas.
+Teste ao vivo: 1/1 passa no servidor local.

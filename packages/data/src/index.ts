@@ -2,7 +2,7 @@
  * Acesso a dados de espécies e golpes por geração, via @pkmn/dex (MIT).
  * A geração é sempre explícita: nunca assumimos a geração mais recente.
  */
-import { Dex } from '@pkmn/dex';
+import { Dex, type Species } from '@pkmn/dex';
 
 export type Gen = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
@@ -85,12 +85,26 @@ export function getMove(gen: number, name: string): MoveInfo | undefined {
  * reais (ex.: `Deoxys-Attack`, com stats próprios) mantêm o nome original; nunca
  * trocamos uma forma real pela base.
  */
+function sameForm(a: Species, b: Species): boolean {
+  const stats = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const;
+  if (!stats.every((k) => a.baseStats[k] === b.baseStats[k])) return false;
+  if (a.types.length !== b.types.length || a.types.some((t, i) => t !== b.types[i])) return false;
+  const ab = (s: Species) => Object.values(s.abilities).sort().join('|');
+  return ab(a) === ab(b);
+}
+
 export function calcSpeciesName(gen: number, name: string): string {
   assertGen(gen);
   const info = Dex.species.get(name);
-  if (!info.exists || !info.baseSpecies || info.baseSpecies === info.name) return name;
+  if (!info.exists) return name;
+  // Alias de forma que o Dex resolve para a própria base (ex.: Deoxys-Normal → Deoxys).
+  if (info.name !== name && info.name === info.baseSpecies) return info.name;
+  if (!info.baseSpecies || info.baseSpecies === info.name) return name;
   const base = Dex.species.get(info.baseSpecies);
   if (base.exists && (base.cosmeticFormes ?? []).includes(info.name)) return base.name;
+  // Forma sem entrada própria no calc (ex.: Deoxys-Normal) é equivalente à base
+  // só se stats, tipos e habilidades coincidirem. Stats iguais não bastam (Arceus-*).
+  if (base.exists && sameForm(info, base)) return base.name;
   return name;
 }
 

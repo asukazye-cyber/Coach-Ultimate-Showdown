@@ -192,7 +192,21 @@ function turnValue(
 }
 
 /** Decide o melhor golpe para um modo de dano. */
-function decideMode(input: DuelInput, mode: DamageMode, assumptions: Set<string>, counter: { nodes: number }): Decision {
+/**
+ * Modelo da resposta do adversário (variantes para avaliação):
+ * - 'worst' (padrão, 3a): min sobre as respostas (conservador);
+ * - 'average': média uniforme sobre as respostas (adversário joga ao acaso);
+ * - 'none': o adversário não responde (só nosso golpe; ablação).
+ */
+export type OpponentModel = 'worst' | 'average' | 'none';
+
+function decideMode(
+  input: DuelInput,
+  mode: DamageMode,
+  assumptions: Set<string>,
+  counter: { nodes: number },
+  opponent: OpponentModel = 'worst',
+): Decision {
   const ourNames = damaging(input.gen, input.us.moves);
   if (ourNames.length === 0) throw new Error('Nenhum golpe ofensivo disponível para o jogador.');
 
@@ -205,7 +219,10 @@ function decideMode(input: DuelInput, mode: DamageMode, assumptions: Set<string>
     return {
       w: h.weight / totalWeight,
       ours: optionsFor(input.gen, input.us.combatant, h.combatant, ourNames),
-      theirs: theirNames.length > 0 ? optionsFor(input.gen, h.combatant, input.us.combatant, theirNames) : [],
+      theirs:
+        opponent !== 'none' && theirNames.length > 0
+          ? optionsFor(input.gen, h.combatant, input.us.combatant, theirNames)
+          : [],
       speed: h.speed,
     };
   });
@@ -217,18 +234,25 @@ function decideMode(input: DuelInput, mode: DamageMode, assumptions: Set<string>
       const u = hyp.ours.find((o) => o.name === name)!;
       // Adversário escolhe o pior para nós nesta hipótese.
       // Sem golpes ofensivos conhecidos: não age (valor sem resposta).
-      let worst = Infinity;
+      let value = Infinity;
       if (hyp.theirs.length === 0) {
-        assumptions.add('adversário sem golpes ofensivos nesta hipótese: sem resposta');
-        worst = turnValueNoCounter(input, u, hyp, mode, assumptions, counter);
+        if (opponent !== 'none') assumptions.add('adversário sem golpes ofensivos nesta hipótese: sem resposta');
+        value = turnValueNoCounter(input, u, hyp, mode, assumptions, counter);
+      } else if (opponent === 'average') {
+        let sum = 0;
+        for (const t of hyp.theirs) {
+          const order = orderOf(input.gen, input.us, hyp.speed, u, t, assumptions);
+          sum += turnValue({ us: input.us.hp, them: input.themHp }, order, u, t, mode, counter);
+        }
+        value = sum / hyp.theirs.length;
       } else {
         for (const t of hyp.theirs) {
           const order = orderOf(input.gen, input.us, hyp.speed, u, t, assumptions);
           const v = turnValue({ us: input.us.hp, them: input.themHp }, order, u, t, mode, counter);
-          worst = Math.min(worst, v);
+          value = Math.min(value, v);
         }
       }
-      expected += hyp.w * worst;
+      expected += hyp.w * value;
     }
     values[name] = expected;
   }
@@ -257,13 +281,13 @@ function turnValueNoCounter(
 }
 
 /** Busca completa: decide nos três modos de dano e reporta robustez. */
-export function searchTurn(input: DuelInput): SearchReport {
+export function searchTurn(input: DuelInput, options: { opponent?: OpponentModel } = {}): SearchReport {
   validate(input);
   const assumptions = new Set<string>();
   const counter = { nodes: 0 };
   const modes: DamageMode[] = ['min', 'mid', 'max'];
   const decisions = {} as Record<DamageMode, Decision>;
-  for (const m of modes) decisions[m] = decideMode(input, m, assumptions, counter);
+  for (const m of modes) decisions[m] = decideMode(input, m, assumptions, counter, options.opponent ?? 'worst');
   const bests = new Set(modes.map((m) => decisions[m].best));
   return {
     decisions,

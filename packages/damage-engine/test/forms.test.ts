@@ -22,3 +22,13 @@ describe('formas de espécie no motor de dano', () => {
     expect(() => estimateDamage(9, { species: 'Zzzmon' }, { species: 'Blissey' }, 'Tackle')).toThrow();
   });
 });
+
+describe('formas sem entrada própria no calc', () => {
+  it('Deoxys-Normal (stats, tipos e habilidades da base) usa a base, e o calc a aceita', () => {
+    expect(calcSpeciesName(9, 'Deoxys-Normal')).toBe('Deoxys');
+    expect(() => estimateDamage(9, { species: 'Deoxys-Normal', level: 50 }, { species: 'Blissey' }, 'Psycho Cut')).not.toThrow();
+  });
+  it('Arceus-Fire (stats iguais, tipo diferente) NÃO é trocada pela base', () => {
+    expect(calcSpeciesName(9, 'Arceus-Fire')).toBe('Arceus-Fire');
+  });
+});

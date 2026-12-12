@@ -20,6 +20,10 @@ const URL_ = process.env.COACH_EVAL_URL;
 const GAMES = Number(process.env.COACH_EVAL_GAMES ?? 40);
 /** Oponente base: `default` (trivial) ou `greedy` (maior dano esperado pelo motor). */
 const OPPONENT = (process.env.COACH_EVAL_OPPONENT ?? 'default') as 'default' | 'greedy';
+/** Variante do modelo de resposta do coach: worst (padrão) | average | none. */
+const VARIANT = (process.env.COACH_EVAL_VARIANT ?? 'worst') as 'worst' | 'average' | 'none';
+/** Etapa: 'tune' (ajuste) ou 'validate' (validação, partidas novas). */
+const STAGE = process.env.COACH_EVAL_STAGE ?? 'tune';
 const GEN = 9 as const;
 
 interface RequestMoveLike { move: string; disabled?: boolean }
@@ -68,7 +72,7 @@ interface GameResult {
 
 function playOne(game: number): Promise<GameResult> {
   return new Promise((resolve_, reject) => {
-    const session = new CoachSession();
+    const session = new CoachSession({ opponent: VARIANT });
     const sessionB = new CoachSession(); // só para ler o estado quando B é greedy
     let suggested = 0;
     let switches = 0;
@@ -222,9 +226,9 @@ describe.skipIf(!URL_)('avaliação offline do coach (servidor local)', () => {
         fallbackToDefault: results.reduce((s, r) => s + r.coachFallbackDefault, 0),
         results,
       };
-      const file = OPPONENT === 'greedy' ? 'coach-eval-local-vs-greedy-v2.json' : 'coach-eval-local-v2.json';
-      writeFileSync(resolve(__dirname, '../../../docs/evidence', file), JSON.stringify({ opponent: OPPONENT, ...summary }, null, 2) + '\n');
-      console.log('EVAL', JSON.stringify({ opponent: OPPONENT, games: summary.games, decided: summary.decided, wins, rate: summary.coachWinRate, ci: [lo.toFixed(3), hi.toFixed(3)] }));
+      const file = `coach-eval-${OPPONENT}-${VARIANT}-${STAGE}.json`;
+      writeFileSync(resolve(__dirname, '../../../docs/evidence', file), JSON.stringify({ opponent: OPPONENT, variant: VARIANT, stage: STAGE, ...summary }, null, 2) + '\n');
+      console.log('EVAL', JSON.stringify({ opponent: OPPONENT, variant: VARIANT, stage: STAGE, games: summary.games, decided: summary.decided, wins, rate: summary.coachWinRate, ci: [lo.toFixed(3), hi.toFixed(3)] }));
       expect(results.length).toBe(GAMES);
     },
     1_800_000,

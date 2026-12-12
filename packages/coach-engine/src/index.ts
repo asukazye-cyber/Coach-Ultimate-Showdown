@@ -13,7 +13,7 @@
 import { parseLine } from '@coach/battle-parser';
 import { applyEvent, createBattleState, type BattleState } from '@coach/battle-state';
 import { getMove, randbatsPrior } from '@coach/data';
-import { duelFromState, searchTurn, StateNotReadyError, type SearchReport } from '@coach/strategic-search';
+import { duelFromState, searchTurn, StateNotReadyError, type OpponentModel, type SearchReport } from '@coach/strategic-search';
 import { Dex } from '@pkmn/dex';
 import { chooseSwitch, type RequestPokemonLike } from './switch';
 export { chooseSwitch, type SwitchChoice, type RequestPokemonLike } from './switch';
@@ -112,8 +112,19 @@ function itemName(id: string | undefined): string | undefined {
   return info.exists ? info.name : undefined;
 }
 
+export interface CoachOptions {
+  /** Variante do modelo de resposta do adversário (avaliação). Padrão: 'worst'. */
+  opponent?: OpponentModel;
+}
+
 export class CoachSession {
   private state: BattleState = createBattleState();
+  private readonly opponentModel: OpponentModel;
+
+  constructor(options: CoachOptions = {}) {
+    this.opponentModel = options.opponent ?? 'worst';
+  }
+
   private readonly advices: Advice[] = [];
   private lastRequestKey: string | null = null;
 
@@ -216,7 +227,7 @@ export class CoachSession {
 
     let report: SearchReport;
     try {
-      report = searchTurn(input.input);
+      report = searchTurn(input.input, { opponent: this.opponentModel });
     } catch (err) {
       return this.push({ status: 'skipped', turn, reason: `busca indisponível: ${(err as Error).message}` });
     }
