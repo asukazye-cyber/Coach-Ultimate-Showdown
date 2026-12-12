@@ -16,6 +16,12 @@ export interface SpeedInput {
   natureMultiplier?: 0.9 | 1 | 1.1;
   /** EV de Speed conhecido. Se omitido, faixa 0–252. */
   speedEvs?: number;
+  /**
+   * Estatística de Speed JÁ CONHECIDA (ex.: a que o servidor informa no pedido do
+   * próprio jogador, sem estágio). Substitui natureza/EV/IV. Estágio e modificadores
+   * ainda se aplicam.
+   */
+  exactSpeed?: number;
   ivSpeed?: number;
   /** Estágio de Speed (-6 a +6). */
   boost?: number;
@@ -86,6 +92,18 @@ export function speedRange(gen: Gen, input: SpeedInput): SpeedRange {
 
   let min = Infinity;
   let max = -Infinity;
+  if (input.exactSpeed !== undefined) {
+    if (!Number.isInteger(input.exactSpeed) || input.exactSpeed <= 0) {
+      throw new RangeError(`Speed exata inválida: ${input.exactSpeed}.`);
+    }
+    assumptions.push('Speed exata informada (revelada ao jogador): sem faixa de EV/natureza');
+    for (const m of modifiers) {
+      const v = apply(input.exactSpeed, m);
+      min = Math.min(min, v);
+      max = Math.max(max, v);
+    }
+    return { min, max, assumptions };
+  }
   for (const m of modifiers) {
     min = Math.min(min, apply(statFormula(base, level, iv, evMin, nMin), m));
     max = Math.max(max, apply(statFormula(base, level, iv, evMax, nMax), m));

@@ -76,3 +76,20 @@ export function getMove(gen: number, name: string): MoveInfo | undefined {
     priority: m.priority,
   };
 }
+
+/**
+ * Nome da espécie aceito pelo motor de dano (@smogon/calc).
+ *
+ * Formas COSMÉTICAS (ex.: `Sawsbuck-Summer`) têm as mesmas estatísticas da espécie
+ * base e o calc não as reconhece pelo nome. Para elas, usa a espécie base. Formas
+ * reais (ex.: `Deoxys-Attack`, com stats próprios) mantêm o nome original; nunca
+ * trocamos uma forma real pela base.
+ */
+export function calcSpeciesName(gen: number, name: string): string {
+  assertGen(gen);
+  const info = Dex.species.get(name);
+  if (!info.exists || !info.baseSpecies || info.baseSpecies === info.name) return name;
+  const base = Dex.species.get(info.baseSpecies);
+  if (base.exists && (base.cosmeticFormes ?? []).includes(info.name)) return base.name;
+  return name;
+}

@@ -13,7 +13,7 @@ describe('visualização somente leitura', () => {
     const v = viewFromLog(LOG);
     expect(v.ended).toBe(true);
     const winner = v.header.find((f) => f.label === 'Vencedor');
-    expect(winner).toMatchObject({ value: 'BotA', provenance: 'revealed' });
+    expect(winner).toMatchObject({ value: 'BotB', provenance: 'revealed' });
   });
 
   it('campos não observados aparecem como desconhecidos, não como valor inventado', () => {

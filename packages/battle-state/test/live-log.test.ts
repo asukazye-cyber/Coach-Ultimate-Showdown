@@ -27,9 +27,10 @@ describe('log real do servidor Showdown oficial (local)', () => {
   it('a batalha termina com vencedor revelado e turnos coerentes com o log', () => {
     const lastTurn = Math.max(...events.flatMap((e) => (e.type === 'turn' ? [e.turn] : [])));
     expect(state.ended).toBe(true);
-    expect(state.winner).toEqual({ value: 'BotA', provenance: 'revealed' });
+    // Valores da gravação atual (tools/live-local/record-battle.mjs): BotB vence em 19 turnos.
+    expect(state.winner).toEqual({ value: 'BotB', provenance: 'revealed' });
     expect(state.turn).toBe(lastTurn);
-    expect(lastTurn).toBe(42);
+    expect(lastTurn).toBe(19);
   });
 
   it('cada lado tem Pokémon observados e o time é o mesmo que apareceu no log', () => {

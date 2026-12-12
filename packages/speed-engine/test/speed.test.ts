@@ -115,3 +115,23 @@ describe('item/status desconhecido gera faixa (critério 3)', () => {
     expect(maybePar.max).toBe(normal.max);
   });
 });
+
+describe('Speed exata conhecida (ex.: pedido do próprio jogador)', () => {
+  it('exactSpeed devolve o valor exato, sem faixa, e registra a suposição', () => {
+    const r = speedRange(9, { species: 'Cinccino', level: 83, exactSpeed: 239 });
+    expect(r.min).toBe(239);
+    expect(r.max).toBe(239);
+    expect(r.assumptions.some((a) => a.includes('Speed exata'))).toBe(true);
+  });
+
+  it('estágio e modificador ainda se aplicam sobre a Speed exata', () => {
+    const r = speedRange(9, { species: 'Cinccino', level: 83, exactSpeed: 200, boost: 1, modifier: 1.5 });
+    expect(r.min).toBe(Math.floor(Math.floor(200 * 1.5) * 1.5));
+    expect(r.max).toBe(r.min);
+  });
+
+  it('Speed exata inválida lança erro', () => {
+    expect(() => speedRange(9, { species: 'Cinccino', exactSpeed: 0 })).toThrow(RangeError);
+    expect(() => speedRange(9, { species: 'Cinccino', exactSpeed: 1.5 })).toThrow(RangeError);
+  });
+});

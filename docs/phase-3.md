@@ -85,3 +85,9 @@ servidor local com um harness de `/choose`, cujo diretório em `/tmp` também n�
 Essas duas suítes estão **falhando por falta de arquivo**, não por defeito de código.
 Não foram alteradas para passar. Correção pendente: regravar o log com o servidor local
 (`pokemon-showdown@0.11.11`) e um harness, ou versionar o log.
+
+## Situação posterior
+
+- A **3b** (multi-turno, trocas, atualização de crença e modelo de conjuntos) **não foi iniciada**.
+- A ponte estado → busca (`duelFromState`) e a Speed exata do pedido foram adicionadas
+  em seguida; ver `docs/phase-4.md`.

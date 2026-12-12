@@ -26,8 +26,12 @@ export interface FromStateOptions {
   ourMoves: string[];
   /** Nosso HP como fração 0–1 (do pedido de decisão, se disponível). */
   ourHpFraction?: number;
-  /** Nosso Pokémon ativo, se o estado não o tiver. */
+  /** EV de Speed nosso, se conhecido. */
   ourSpeedEvs?: number;
+  /** Speed exata nossa (ex.: `stats.spe` do pedido, revelada ao jogador). */
+  ourExactSpeed?: number;
+  /** Nosso item (revelado a nós pelo pedido, não pelo estado). */
+  ourItem?: string;
 }
 
 export interface FromStateResult {
@@ -45,12 +49,15 @@ function activeOf(side: SideState | undefined): PokemonState | undefined {
   return idx === undefined ? undefined : side.team[idx];
 }
 
-function toCombatant(p: PokemonState): Combatant {
+function toCombatant(p: PokemonState, ownItem?: string): Combatant {
   const species = p.species.value;
   if (!species) throw new StateNotReadyError('Espécie do Pokémon ativo ainda não observada.');
   const c: Combatant = { species };
   if (p.level.value !== null) c.level = p.level.value;
-  if (p.item.provenance === 'revealed' && p.item.value) {
+  if (ownItem) {
+    c.item = ownItem;
+    c.revealedItem = true;
+  } else if (p.item.provenance === 'revealed' && p.item.value) {
     c.item = p.item.value;
     c.revealedItem = true;
   }
@@ -82,14 +89,20 @@ export function duelFromState(state: BattleState, opts: FromStateOptions): FromS
     'nossos golpes vêm do pedido de decisão, não do estado',
   ];
 
-  const ourCombatant = toCombatant(ours);
+  const ourCombatant = toCombatant(ours, opts.ourItem);
   const theirCombatant = toCombatant(theirs);
   const ourSpeed: SpeedInput = {
     species: ourCombatant.species,
     ...(ourCombatant.level !== undefined ? { level: ourCombatant.level } : {}),
     ...(opts.ourSpeedEvs !== undefined ? { speedEvs: opts.ourSpeedEvs } : {}),
+    ...(opts.ourExactSpeed !== undefined ? { exactSpeed: opts.ourExactSpeed } : {}),
   };
-  if (opts.ourSpeedEvs === undefined) assumptions.push('EV de Speed nosso desconhecido: faixa 0–252');
+  if (opts.ourExactSpeed !== undefined) {
+    assumptions.push('Speed exata nossa usada (revelada pelo pedido do próprio jogador)');
+  }
+  if (opts.ourExactSpeed === undefined && opts.ourSpeedEvs === undefined) {
+    assumptions.push('EV de Speed nosso desconhecido: faixa 0–252');
+  }
   const theirSpeed: SpeedInput = {
     species: theirCombatant.species,
     ...(theirCombatant.level !== undefined ? { level: theirCombatant.level } : {}),

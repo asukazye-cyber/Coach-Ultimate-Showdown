@@ -6,7 +6,7 @@
  * `assumptions`, para que a interface possa mostrar o que é hipótese.
  */
 import { Field as CalcField, Generations, Move, Pokemon, Side, calculate, type StatsTable } from '@smogon/calc';
-import { getMove, getSpecies, type Gen } from '@coach/data';
+import { calcSpeciesName, getMove, getSpecies, type Gen } from '@coach/data';
 
 export const ENGINE_SOURCE = '@smogon/calc@0.12.0';
 
@@ -59,7 +59,7 @@ function assertKnown(gen: Gen, species: string, move?: string): void {
 }
 
 function buildPokemon(gen: Gen, c: Combatant): Pokemon {
-  return new Pokemon(Generations.get(gen), c.species, {
+  return new Pokemon(Generations.get(gen), calcSpeciesName(gen, c.species), {
     level: c.level ?? 50,
     nature: (c.nature ?? 'Serious') as never,
     evs: c.evs ?? {},
