@@ -206,3 +206,52 @@ entrada da base `Deoxys`, e a guarda de `calcSpeciesName` devolvia o nome origin
 Agora, quando o Dex resolve um alias para a própria base, o nome da base é usado. Formas com
 entrada própria (ex.: `Arceus-Fire`, que tem stats iguais e tipo diferente) não são trocadas.
 Teste ao vivo: 1/1 passa no servidor local.
+
+## Trocas voluntárias no motor de 1 turno (experimento)
+
+Escopo pedido: o coach passa a comparar golpes e trocas a cada turno, com o mesmo motor de 1
+turno. Itens e habilidades continuam no cálculo de dano; nada de multi-turno (3b).
+
+**Como funciona.** Cada reserva viva e não ativa é um candidato. Trocar gasta o turno: o
+adversário age contra quem entra e nós não causamos dano. O valor usa as mesmas hipóteses,
+acurácia e variante do modelo de resposta dos golpes, então troca e golpe estão na mesma escala.
+Se o ativo estiver preso (`trapped`), não há troca voluntária. A troca voluntária sai como
+`status: 'switch'` com `basis: 'busca de um turno'`; a forçada continua com
+`basis: 'heurística de troca forçada'`. A tela mostra os dois rótulos separados.
+
+**Medição** (greedy, servidor local, sem ladder). A etiqueta `sw` é o experimento com a opção
+ligada (`COACH_EVAL_SWITCHES=1`; os arquivos `-sw` foram gerados antes da opção existir, com o
+mesmo código de troca ligado por padrão).
+
+| Etapa | Variante | Trocas ligadas | Partidas | Coach venceu | Taxa | IC95% | Arquivo |
+|---|---|---|---|---|---|---|---|
+| ajuste | `worst` | sim | 60 | 25 | 42% | 30–54% | `coach-eval-greedy-worst-tune-sw.json` |
+| ajuste | `average` | sim | 60 | 29 | 48% | 36–61% | `coach-eval-greedy-average-tune-sw.json` |
+| validação | `average` | sim | 100 | 45 | 45% | 36–55% | `coach-eval-greedy-average-validate-sw.json` |
+| validação (sem trocas, mesma variante) | `average` | não | 100 | 54 | 54% | 44–63% | `coach-eval-greedy-average-validate.json` |
+
+**Leitura.**
+- Com trocas voluntárias, o coach trocou cerca de 6 vezes por partida (597 trocas voluntárias
+  em 100 partidas, além de 397 forçadas). Isso sugere excesso de trocas (ping-pong), não uma
+  decisão de troca bem calibrada.
+- Na validação, a versão com trocas ficou 9 pontos abaixo da mesma variante sem trocas. Os
+  intervalos se sobrepõem, então **não é prova de piora**, mas também **não há ganho**.
+- Não houve iteração de heurística em cima dos mesmos dados: a variante e o modelo foram
+  fixados antes da validação, como no protocolo anterior.
+
+**Decisão.** Trocas voluntárias ficam **desligadas por padrão** (`voluntarySwitches: false`). O
+comportamento padrão é idêntico ao medido antes (sem trocas): com a opção desligada, a lista de
+candidatos é vazia e a busca não muda. A opção continua disponível para experimentos.
+
+**Limitações que explicam o resultado (hipóteses, não testadas):**
+- Miopia de 1 turno: a troca é avaliada só pelo golpe seguinte do adversário. Não há custo
+  de perder o turno de pressão nem de dano acumulado ao longo da partida.
+- O greedy não troca voluntariamente. Trocar contra um oponente que só ataca pode gastar turnos
+  sem ganho de posição.
+- O modelo do adversário usa golpes observados e o prior de papéis; conjuntos reais (itens,
+  habilidades) não são conhecidos.
+
+**O que ainda não atende ao pedido.** O coach não considera todos os Pokémon do time em
+sequência, não faz busca multi-turno nem atualiza a crença a partir do que é revelado. Esse é o
+escopo da 3b, ainda não iniciado. Até lá, o coach **não deve ser apresentado como superior ao
+greedy**.

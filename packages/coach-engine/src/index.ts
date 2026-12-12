@@ -13,7 +13,15 @@
 import { parseLine } from '@coach/battle-parser';
 import { applyEvent, createBattleState, type BattleState } from '@coach/battle-state';
 import { getMove, randbatsPrior } from '@coach/data';
-import { duelFromState, searchTurn, StateNotReadyError, type OpponentModel, type SearchReport } from '@coach/strategic-search';
+import type { Combatant } from '@coach/damage-engine';
+import {
+  duelFromState,
+  searchTurn,
+  StateNotReadyError,
+  type OpponentModel,
+  type SearchReport,
+  type SwitchCandidate,
+} from '@coach/strategic-search';
 import { Dex } from '@pkmn/dex';
 import { chooseSwitch, type RequestPokemonLike } from './switch';
 export { chooseSwitch, type SwitchChoice, type RequestPokemonLike } from './switch';
@@ -25,8 +33,11 @@ interface RequestMove {
 
 interface RequestPokemon {
   active?: boolean;
+  details?: string;
   condition?: string;
   item?: string;
+  ability?: string;
+  moves?: string[];
   stats?: { spe?: number };
 }
 
@@ -35,7 +46,7 @@ export interface DecisionRequest {
   wait?: boolean;
   teamPreview?: boolean;
   forceSwitch?: boolean[];
-  active?: Array<{ moves: RequestMove[] }>;
+  active?: Array<{ moves: RequestMove[]; trapped?: boolean; maybeTrapped?: boolean }>;
   side?: { id?: string; pokemon?: RequestPokemon[] };
 }
 
@@ -46,8 +57,16 @@ export type Advice =
       /** Posição 1-based no time do pedido (`switch N`). */
       slot: number;
       species: string;
-      /** Heurística de troca (1 turno), NÃO busca. */
+      /**
+       * De onde vem a escolha:
+       * - 'heurística de troca forçada': o Pokémon caiu; escolha de 1 turno, sem busca;
+       * - 'busca de um turno': troca voluntária com valor maior que o melhor golpe.
+       */
+      basis: 'heurística de troca forçada' | 'busca de um turno';
+      /** Forçada: pontuação da heurística. Voluntária: valor esperado (modo médio). */
       score: number;
+      /** Voluntária: valor esperado do melhor golpe, para comparação. */
+      bestMoveValue?: number;
       notes: string[];
     }
   | {
@@ -115,14 +134,22 @@ function itemName(id: string | undefined): string | undefined {
 export interface CoachOptions {
   /** Variante do modelo de resposta do adversário (avaliação). Padrão: 'worst'. */
   opponent?: OpponentModel;
+  /**
+   * Trocas voluntárias pela busca de um turno. Padrão: desligado. Medido em
+   * docs/phase-4.md: com trocas, a validação caiu (45/100 vs 54/100 sem trocas,
+   * intervalos sobrepostos) e o coach trocou ~6 vezes por partida.
+   */
+  voluntarySwitches?: boolean;
 }
 
 export class CoachSession {
   private state: BattleState = createBattleState();
   private readonly opponentModel: OpponentModel;
+  private readonly voluntarySwitches: boolean;
 
   constructor(options: CoachOptions = {}) {
     this.opponentModel = options.opponent ?? 'worst';
+    this.voluntarySwitches = options.voluntarySwitches ?? false;
   }
 
   private readonly advices: Advice[] = [];
@@ -167,7 +194,15 @@ export class CoachSession {
       const ourSideId = (req.side?.id ?? 'p1') as 'p1' | 'p2';
       const choice = chooseSwitch(this.state, ourSideId, (req.side?.pokemon ?? []) as RequestPokemonLike[]);
       if (!choice) return this.push({ status: 'skipped', turn, reason: 'troca forçada sem alternativa calculável' });
-      return this.push({ status: 'switch', turn, slot: choice.slot, species: choice.species, score: choice.score, notes: choice.notes });
+      return this.push({
+        status: 'switch',
+        turn,
+        slot: choice.slot,
+        species: choice.species,
+        basis: 'heurística de troca forçada',
+        score: choice.score,
+        notes: choice.notes,
+      });
     }
     if (!req.active || req.active.length === 0) {
       return this.push({ status: 'skipped', turn, reason: 'sem Pokémon ativo no pedido' });
@@ -225,13 +260,37 @@ export class CoachSession {
       return this.push({ status: 'skipped', turn, reason: why });
     }
 
+    const candidates = this.voluntarySwitches ? switchCandidates(req) : [];
     let report: SearchReport;
     try {
-      report = searchTurn(input.input, { opponent: this.opponentModel });
+      report = searchTurn(input.input, { opponent: this.opponentModel, switches: candidates });
     } catch (err) {
       return this.push({ status: 'skipped', turn, reason: `busca indisponível: ${(err as Error).message}` });
     }
     const mid = report.decisions.mid;
+    // Troca voluntária só vence o melhor golpe se tiver valor esperado maior (modo médio).
+    const switchEntries = Object.entries(report.switches.mid);
+    if (switchEntries.length > 0) {
+      const [bestKey, bestSwitch] = switchEntries.reduce((a, b) => (b[1] > a[1] ? b : a));
+      const bestMoveValue = mid.values[mid.best]!;
+      if (bestSwitch > bestMoveValue) {
+        const cand = candidates.find((c) => c.key === bestKey)!;
+        const slot = Number(bestKey.split(':')[1]);
+        return this.push({
+          status: 'switch',
+          turn,
+          slot,
+          species: cand.side.combatant.species,
+          basis: 'busca de um turno',
+          score: bestSwitch,
+          bestMoveValue,
+          notes: [
+            `Troca vale ${bestSwitch.toFixed(2)} contra ${bestMoveValue.toFixed(2)} do melhor golpe (${mid.best})`,
+            'Troca gasta o turno: o adversário age contra quem entra e não levamos dano',
+          ],
+        });
+      }
+    }
     const modelled = input.input.hypotheses.some((h) => h.moves.length > 0);
     const opponentBasis: 'prior de conjuntos' | 'observado' | 'nenhum' = !modelled
       ? 'nenhum'
@@ -259,4 +318,41 @@ export class CoachSession {
     this.advices.push(a);
     return a;
   }
+}
+
+/**
+ * Trocas voluntárias candidatas: Pokémon do próprio time, não ativo, não desmaiado.
+ * Nenhuma se o ativo estiver preso (o servidor não permite trocar).
+ */
+function switchCandidates(req: DecisionRequest): SwitchCandidate[] {
+  if (req.active?.[0]?.trapped || req.active?.[0]?.maybeTrapped) return [];
+  const team = req.side?.pokemon ?? [];
+  const out: SwitchCandidate[] = [];
+  team.forEach((p, i) => {
+    if (p.active) return;
+    const hp = parseCondition(p.condition);
+    if (!hp || hp.current <= 0) return; // desmaiado ou formato desconhecido
+    const [name, levelPart] = (p.details ?? '').split(',').map((x) => x.trim());
+    if (!name) return;
+    const lm = /^L(\d+)/.exec(levelPart ?? '');
+    const level = lm ? Number(lm[1]) : 50;
+    const item = itemName(p.item);
+    const abil = p.ability ? Dex.abilities.get(p.ability) : undefined;
+    const combatant: Combatant = {
+      species: name,
+      level,
+      ...(item ? { item, revealedItem: true } : {}),
+      ...(abil?.exists ? { ability: abil.name } : {}),
+    };
+    out.push({
+      key: `switch:${i + 1}`,
+      side: {
+        combatant,
+        hp: hp.current / hp.max,
+        moves: p.moves ?? [],
+        speed: { species: name, level, ...(p.stats?.spe !== undefined ? { exactSpeed: p.stats.spe } : {}) },
+      },
+    });
+  });
+  return out;
 }

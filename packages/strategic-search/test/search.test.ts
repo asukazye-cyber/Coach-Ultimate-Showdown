@@ -192,3 +192,27 @@ describe('variantes do modelo de resposta (avaliação)', () => {
     expect(none).toBeGreaterThan(worst);
   });
 });
+
+describe('troca voluntária (1 turno)', () => {
+  it('nosso ativo cai antes de agir e a reserva aguenta o golpe: a troca vence', () => {
+    // Pikachu (mais rápido) usa Ice Beam antes do nosso golpe e nos derruba a 5%.
+    // Blissey (reserva, HP alto, Ice Beam neutro) aguenta e a troca preserva o duelo.
+    const blissey: Combatant = { species: 'Blissey', level: 50, nature: 'Bold', evs: { hp: 252, def: 252 }, ivs: {} };
+    const blisseySpeed: SpeedInput = { species: 'Blissey', speedEvs: 0, natureMultiplier: 1 };
+    const input = duel({ usHp: 0.05, usSpeed: slowSpeed, themMoves: ['Ice Beam'], usMoves: ['Earthquake'] });
+    const report = searchTurn(input, {
+      opponent: 'worst',
+      switches: [{ key: 'switch:2', side: { combatant: blissey, hp: 1, moves: ['Seismic Toss'], speed: blisseySpeed } }],
+    });
+    const moveValue = report.decisions.mid.values['Earthquake']!;
+    const switchVal = report.switches.mid['switch:2']!;
+    expect(moveValue).toBeCloseTo(-1, 6);
+    expect(switchVal).toBeGreaterThan(moveValue);
+    expect(switchVal).toBeGreaterThan(0);
+  });
+
+  it('sem candidatos, a busca não muda: nenhum valor de troca é produzido', () => {
+    const report = searchTurn(duel({}));
+    expect(Object.keys(report.switches.mid)).toHaveLength(0);
+  });
+});

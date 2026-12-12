@@ -30,10 +30,18 @@ describe('sugestões do coach na interface (somente leitura)', () => {
   });
 
   it('trocas forçadas aparecem como troca por heurística, nunca como jogada', () => {
-    const switches = rows.filter((r) => r.headline.startsWith('Trocar para'));
-    expect(switches.length).toBe(5);
-    expect(switches.every((r) => r.tone === 'weak')).toBe(true);
-    expect(switches.every((r) => r.details.some((d) => d.includes('heurística')))).toBe(true);
+    const forced = rows.filter((r) => r.headline.includes('heurística, não busca'));
+    expect(forced.length).toBe(5);
+    expect(forced.every((r) => r.tone === 'weak')).toBe(true);
+    expect(forced.every((r) => r.details.some((d) => d.includes('heurística')))).toBe(true);
+  });
+
+  it('trocas voluntárias aparecem como busca de um turno, nunca como heurística', () => {
+    const voluntary = rows.filter((r) => r.headline.includes('busca de um turno'));
+    for (const r of voluntary) {
+      expect(r.tone).toBe('suggested');
+      expect(r.details.some((d) => d.includes('heurística'))).toBe(false);
+    }
   });
 
   it('o painel renderiza sem botões e declara que nada é enviado', () => {

@@ -1,0 +1,923 @@
+{
+  "opponent": "greedy",
+  "variant": "average",
+  "stage": "validate",
+  "tag": "sw",
+  "source": "servidor local pokemon-showdown@0.11.11, Random Battle gen9, sem ladder",
+  "games": 100,
+  "decided": 100,
+  "coachWins": 45,
+  "baseWins": 55,
+  "undecided": 0,
+  "coachWinRate": 0.45,
+  "wilson95": [
+    0.3561437510640346,
+    0.5475557296835656
+  ],
+  "suggestionsFollowed": 1453,
+  "switchesFollowed": 994,
+  "voluntarySwitchesFollowed": 597,
+  "fallbackToDefault": 0,
+  "results": [
+    {
+      "game": 1,
+      "winner": "coach",
+      "turns": 21,
+      "coachSuggested": 15,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 2,
+      "winner": "base",
+      "turns": 22,
+      "coachSuggested": 14,
+      "coachSwitches": 13,
+      "coachVoluntarySwitches": 8,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 3,
+      "winner": "base",
+      "turns": 20,
+      "coachSuggested": 13,
+      "coachSwitches": 12,
+      "coachVoluntarySwitches": 7,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 4,
+      "winner": "coach",
+      "turns": 21,
+      "coachSuggested": 15,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 5,
+      "winner": "base",
+      "turns": 14,
+      "coachSuggested": 12,
+      "coachSwitches": 7,
+      "coachVoluntarySwitches": 2,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 6,
+      "winner": "coach",
+      "turns": 16,
+      "coachSuggested": 12,
+      "coachSwitches": 7,
+      "coachVoluntarySwitches": 4,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 7,
+      "winner": "base",
+      "turns": 23,
+      "coachSuggested": 12,
+      "coachSwitches": 17,
+      "coachVoluntarySwitches": 11,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 8,
+      "winner": "base",
+      "turns": 27,
+      "coachSuggested": 20,
+      "coachSwitches": 12,
+      "coachVoluntarySwitches": 7,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 9,
+      "winner": "base",
+      "turns": 18,
+      "coachSuggested": 16,
+      "coachSwitches": 7,
+      "coachVoluntarySwitches": 2,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 10,
+      "winner": "base",
+      "turns": 8,
+      "coachSuggested": 7,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 1,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 11,
+      "winner": "coach",
+      "turns": 24,
+      "coachSuggested": 15,
+      "coachSwitches": 11,
+      "coachVoluntarySwitches": 9,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 12,
+      "winner": "base",
+      "turns": 28,
+      "coachSuggested": 14,
+      "coachSwitches": 19,
+      "coachVoluntarySwitches": 14,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 13,
+      "winner": "coach",
+      "turns": 18,
+      "coachSuggested": 12,
+      "coachSwitches": 7,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 14,
+      "winner": "base",
+      "turns": 20,
+      "coachSuggested": 13,
+      "coachSwitches": 12,
+      "coachVoluntarySwitches": 7,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 15,
+      "winner": "base",
+      "turns": 19,
+      "coachSuggested": 14,
+      "coachSwitches": 10,
+      "coachVoluntarySwitches": 5,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 16,
+      "winner": "base",
+      "turns": 23,
+      "coachSuggested": 15,
+      "coachSwitches": 13,
+      "coachVoluntarySwitches": 8,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 17,
+      "winner": "coach",
+      "turns": 17,
+      "coachSuggested": 12,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 5,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 18,
+      "winner": "base",
+      "turns": 21,
+      "coachSuggested": 16,
+      "coachSwitches": 10,
+      "coachVoluntarySwitches": 5,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 19,
+      "winner": "coach",
+      "turns": 31,
+      "coachSuggested": 23,
+      "coachSwitches": 11,
+      "coachVoluntarySwitches": 8,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 20,
+      "winner": "base",
+      "turns": 26,
+      "coachSuggested": 21,
+      "coachSwitches": 11,
+      "coachVoluntarySwitches": 5,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 21,
+      "winner": "coach",
+      "turns": 21,
+      "coachSuggested": 17,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 4,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 22,
+      "winner": "coach",
+      "turns": 15,
+      "coachSuggested": 12,
+      "coachSwitches": 5,
+      "coachVoluntarySwitches": 3,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 23,
+      "winner": "coach",
+      "turns": 19,
+      "coachSuggested": 15,
+      "coachSwitches": 9,
+      "coachVoluntarySwitches": 4,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 24,
+      "winner": "base",
+      "turns": 17,
+      "coachSuggested": 14,
+      "coachSwitches": 9,
+      "coachVoluntarySwitches": 3,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 25,
+      "winner": "base",
+      "turns": 22,
+      "coachSuggested": 14,
+      "coachSwitches": 13,
+      "coachVoluntarySwitches": 8,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 26,
+      "winner": "base",
+      "turns": 28,
+      "coachSuggested": 13,
+      "coachSwitches": 20,
+      "coachVoluntarySwitches": 15,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 27,
+      "winner": "base",
+      "turns": 21,
+      "coachSuggested": 16,
+      "coachSwitches": 10,
+      "coachVoluntarySwitches": 5,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 28,
+      "winner": "base",
+      "turns": 19,
+      "coachSuggested": 13,
+      "coachSwitches": 11,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 29,
+      "winner": "base",
+      "turns": 21,
+      "coachSuggested": 16,
+      "coachSwitches": 10,
+      "coachVoluntarySwitches": 5,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 30,
+      "winner": "coach",
+      "turns": 29,
+      "coachSuggested": 23,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 31,
+      "winner": "coach",
+      "turns": 17,
+      "coachSuggested": 12,
+      "coachSwitches": 7,
+      "coachVoluntarySwitches": 5,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 32,
+      "winner": "base",
+      "turns": 23,
+      "coachSuggested": 14,
+      "coachSwitches": 14,
+      "coachVoluntarySwitches": 9,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 33,
+      "winner": "base",
+      "turns": 17,
+      "coachSuggested": 10,
+      "coachSwitches": 12,
+      "coachVoluntarySwitches": 7,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 34,
+      "winner": "coach",
+      "turns": 21,
+      "coachSuggested": 15,
+      "coachSwitches": 8,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 35,
+      "winner": "coach",
+      "turns": 24,
+      "coachSuggested": 18,
+      "coachSwitches": 11,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 36,
+      "winner": "coach",
+      "turns": 24,
+      "coachSuggested": 20,
+      "coachSwitches": 9,
+      "coachVoluntarySwitches": 4,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 37,
+      "winner": "base",
+      "turns": 28,
+      "coachSuggested": 20,
+      "coachSwitches": 13,
+      "coachVoluntarySwitches": 8,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 38,
+      "winner": "base",
+      "turns": 23,
+      "coachSuggested": 13,
+      "coachSwitches": 15,
+      "coachVoluntarySwitches": 10,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 39,
+      "winner": "base",
+      "turns": 22,
+      "coachSuggested": 18,
+      "coachSwitches": 9,
+      "coachVoluntarySwitches": 4,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 40,
+      "winner": "coach",
+      "turns": 18,
+      "coachSuggested": 15,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 3,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 41,
+      "winner": "coach",
+      "turns": 22,
+      "coachSuggested": 15,
+      "coachSwitches": 8,
+      "coachVoluntarySwitches": 7,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 42,
+      "winner": "coach",
+      "turns": 28,
+      "coachSuggested": 19,
+      "coachSwitches": 14,
+      "coachVoluntarySwitches": 9,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 43,
+      "winner": "base",
+      "turns": 13,
+      "coachSuggested": 12,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 1,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 44,
+      "winner": "base",
+      "turns": 16,
+      "coachSuggested": 15,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 1,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 45,
+      "winner": "coach",
+      "turns": 17,
+      "coachSuggested": 13,
+      "coachSwitches": 7,
+      "coachVoluntarySwitches": 4,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 46,
+      "winner": "base",
+      "turns": 19,
+      "coachSuggested": 15,
+      "coachSwitches": 9,
+      "coachVoluntarySwitches": 4,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 47,
+      "winner": "coach",
+      "turns": 16,
+      "coachSuggested": 10,
+      "coachSwitches": 7,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 48,
+      "winner": "coach",
+      "turns": 22,
+      "coachSuggested": 18,
+      "coachSwitches": 9,
+      "coachVoluntarySwitches": 4,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 49,
+      "winner": "coach",
+      "turns": 17,
+      "coachSuggested": 12,
+      "coachSwitches": 7,
+      "coachVoluntarySwitches": 5,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 50,
+      "winner": "base",
+      "turns": 14,
+      "coachSuggested": 11,
+      "coachSwitches": 8,
+      "coachVoluntarySwitches": 3,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 51,
+      "winner": "coach",
+      "turns": 16,
+      "coachSuggested": 12,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 4,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 52,
+      "winner": "coach",
+      "turns": 22,
+      "coachSuggested": 14,
+      "coachSwitches": 9,
+      "coachVoluntarySwitches": 8,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 53,
+      "winner": "base",
+      "turns": 22,
+      "coachSuggested": 14,
+      "coachSwitches": 13,
+      "coachVoluntarySwitches": 8,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 54,
+      "winner": "base",
+      "turns": 14,
+      "coachSuggested": 9,
+      "coachSwitches": 10,
+      "coachVoluntarySwitches": 5,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 55,
+      "winner": "coach",
+      "turns": 21,
+      "coachSuggested": 16,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 5,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 56,
+      "winner": "coach",
+      "turns": 20,
+      "coachSuggested": 14,
+      "coachSwitches": 7,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 57,
+      "winner": "coach",
+      "turns": 17,
+      "coachSuggested": 14,
+      "coachSwitches": 7,
+      "coachVoluntarySwitches": 3,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 58,
+      "winner": "coach",
+      "turns": 26,
+      "coachSuggested": 19,
+      "coachSwitches": 12,
+      "coachVoluntarySwitches": 7,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 59,
+      "winner": "coach",
+      "turns": 19,
+      "coachSuggested": 13,
+      "coachSwitches": 8,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 60,
+      "winner": "base",
+      "turns": 21,
+      "coachSuggested": 13,
+      "coachSwitches": 13,
+      "coachVoluntarySwitches": 8,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 61,
+      "winner": "coach",
+      "turns": 25,
+      "coachSuggested": 19,
+      "coachSwitches": 9,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 62,
+      "winner": "base",
+      "turns": 23,
+      "coachSuggested": 16,
+      "coachSwitches": 14,
+      "coachVoluntarySwitches": 7,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 63,
+      "winner": "coach",
+      "turns": 19,
+      "coachSuggested": 13,
+      "coachSwitches": 9,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 64,
+      "winner": "base",
+      "turns": 28,
+      "coachSuggested": 20,
+      "coachSwitches": 13,
+      "coachVoluntarySwitches": 8,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 65,
+      "winner": "base",
+      "turns": 18,
+      "coachSuggested": 10,
+      "coachSwitches": 13,
+      "coachVoluntarySwitches": 8,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 66,
+      "winner": "base",
+      "turns": 23,
+      "coachSuggested": 15,
+      "coachSwitches": 13,
+      "coachVoluntarySwitches": 8,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 67,
+      "winner": "base",
+      "turns": 23,
+      "coachSuggested": 16,
+      "coachSwitches": 12,
+      "coachVoluntarySwitches": 7,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 68,
+      "winner": "base",
+      "turns": 25,
+      "coachSuggested": 17,
+      "coachSwitches": 13,
+      "coachVoluntarySwitches": 8,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 69,
+      "winner": "coach",
+      "turns": 17,
+      "coachSuggested": 11,
+      "coachSwitches": 8,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 70,
+      "winner": "base",
+      "turns": 22,
+      "coachSuggested": 13,
+      "coachSwitches": 14,
+      "coachVoluntarySwitches": 9,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 71,
+      "winner": "base",
+      "turns": 22,
+      "coachSuggested": 15,
+      "coachSwitches": 13,
+      "coachVoluntarySwitches": 7,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 72,
+      "winner": "base",
+      "turns": 21,
+      "coachSuggested": 13,
+      "coachSwitches": 13,
+      "coachVoluntarySwitches": 8,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 73,
+      "winner": "base",
+      "turns": 25,
+      "coachSuggested": 12,
+      "coachSwitches": 18,
+      "coachVoluntarySwitches": 13,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 74,
+      "winner": "coach",
+      "turns": 14,
+      "coachSuggested": 10,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 4,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 75,
+      "winner": "coach",
+      "turns": 24,
+      "coachSuggested": 15,
+      "coachSwitches": 9,
+      "coachVoluntarySwitches": 9,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 76,
+      "winner": "coach",
+      "turns": 19,
+      "coachSuggested": 17,
+      "coachSwitches": 3,
+      "coachVoluntarySwitches": 2,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 77,
+      "winner": "base",
+      "turns": 13,
+      "coachSuggested": 11,
+      "coachSwitches": 7,
+      "coachVoluntarySwitches": 2,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 78,
+      "winner": "base",
+      "turns": 24,
+      "coachSuggested": 16,
+      "coachSwitches": 13,
+      "coachVoluntarySwitches": 8,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 79,
+      "winner": "base",
+      "turns": 34,
+      "coachSuggested": 24,
+      "coachSwitches": 15,
+      "coachVoluntarySwitches": 10,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 80,
+      "winner": "coach",
+      "turns": 17,
+      "coachSuggested": 12,
+      "coachSwitches": 10,
+      "coachVoluntarySwitches": 5,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 81,
+      "winner": "coach",
+      "turns": 17,
+      "coachSuggested": 13,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 4,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 82,
+      "winner": "coach",
+      "turns": 19,
+      "coachSuggested": 15,
+      "coachSwitches": 9,
+      "coachVoluntarySwitches": 4,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 83,
+      "winner": "base",
+      "turns": 23,
+      "coachSuggested": 18,
+      "coachSwitches": 10,
+      "coachVoluntarySwitches": 5,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 84,
+      "winner": "base",
+      "turns": 12,
+      "coachSuggested": 5,
+      "coachSwitches": 12,
+      "coachVoluntarySwitches": 7,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 85,
+      "winner": "base",
+      "turns": 18,
+      "coachSuggested": 13,
+      "coachSwitches": 10,
+      "coachVoluntarySwitches": 5,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 86,
+      "winner": "coach",
+      "turns": 29,
+      "coachSuggested": 22,
+      "coachSwitches": 12,
+      "coachVoluntarySwitches": 7,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 87,
+      "winner": "base",
+      "turns": 16,
+      "coachSuggested": 10,
+      "coachSwitches": 11,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 88,
+      "winner": "coach",
+      "turns": 27,
+      "coachSuggested": 18,
+      "coachSwitches": 13,
+      "coachVoluntarySwitches": 9,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 89,
+      "winner": "coach",
+      "turns": 18,
+      "coachSuggested": 14,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 4,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 90,
+      "winner": "coach",
+      "turns": 18,
+      "coachSuggested": 15,
+      "coachSwitches": 8,
+      "coachVoluntarySwitches": 3,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 91,
+      "winner": "coach",
+      "turns": 21,
+      "coachSuggested": 15,
+      "coachSwitches": 10,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 92,
+      "winner": "base",
+      "turns": 9,
+      "coachSuggested": 8,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 1,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 93,
+      "winner": "base",
+      "turns": 21,
+      "coachSuggested": 15,
+      "coachSwitches": 11,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 94,
+      "winner": "base",
+      "turns": 27,
+      "coachSuggested": 18,
+      "coachSwitches": 14,
+      "coachVoluntarySwitches": 9,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 95,
+      "winner": "coach",
+      "turns": 17,
+      "coachSuggested": 12,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 5,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 96,
+      "winner": "base",
+      "turns": 18,
+      "coachSuggested": 12,
+      "coachSwitches": 11,
+      "coachVoluntarySwitches": 6,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 97,
+      "winner": "base",
+      "turns": 29,
+      "coachSuggested": 20,
+      "coachSwitches": 14,
+      "coachVoluntarySwitches": 9,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 98,
+      "winner": "coach",
+      "turns": 16,
+      "coachSuggested": 12,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 4,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 99,
+      "winner": "base",
+      "turns": 20,
+      "coachSuggested": 16,
+      "coachSwitches": 10,
+      "coachVoluntarySwitches": 4,
+      "coachFallbackDefault": 0
+    },
+    {
+      "game": 100,
+      "winner": "base",
+      "turns": 11,
+      "coachSuggested": 10,
+      "coachSwitches": 6,
+      "coachVoluntarySwitches": 1,
+      "coachFallbackDefault": 0
+    }
+  ]
+}

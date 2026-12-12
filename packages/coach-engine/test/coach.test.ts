@@ -51,19 +51,50 @@ describe('Live Coach: log real (replay de fluxo ao vivo)', () => {
     expect(advices).toHaveLength(nonWait);
   });
 
+  // advices[i] corresponde ao i-ésimo pedido que não é de espera (ver teste acima).
+  const decisionRequests = () => requests.filter((r) => r.wait !== true) as Array<Record<string, any>>;
+
   it('toda troca forçada vira uma escolha de troca com slot do próprio time, nunca uma jogada', () => {
-    const forced = requests.filter((r) => Array.isArray(r.forceSwitch) && (r.forceSwitch as boolean[]).some(Boolean));
-    const switches = advices.filter((a): a is Extract<Advice, { status: 'switch' }> => a.status === 'switch');
-    expect(switches).toHaveLength(forced.length);
-    for (const sw of switches) {
-      const req = forced[switches.indexOf(sw)] as { side: { pokemon: Array<{ active?: boolean; condition: string }> } };
-      expect(sw.slot).toBeGreaterThanOrEqual(1);
-      expect(sw.slot).toBeLessThanOrEqual(req.side.pokemon.length);
+    const reqs = decisionRequests();
+    let checked = 0;
+    advices.forEach((a, i) => {
+      if (a.status !== 'switch' || a.basis !== 'heurística de troca forçada') return;
+      const req = reqs[i]!;
+      expect(req.forceSwitch?.some(Boolean)).toBe(true);
+      expect(a.slot).toBeGreaterThanOrEqual(1);
+      expect(a.slot).toBeLessThanOrEqual(req.side.pokemon.length);
       // A troca nunca escolhe o Pokémon que já está ativo nem um desmaiado.
-      const target = req.side.pokemon[sw.slot - 1]!;
+      const target = req.side.pokemon[a.slot - 1]!;
       expect(target.active).not.toBe(true);
       expect(target.condition).not.toMatch(/fnt/);
-    }
+      checked++;
+    });
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it('padrão: nenhuma troca voluntária (opção desligada, medida em docs/phase-4.md)', () => {
+    expect(advices.some((a) => a.status === 'switch' && a.basis === 'busca de um turno')).toBe(false);
+  });
+
+  it('com a opção ligada, trocas voluntárias só em pedidos não forçados, com alvo válido e valor acima do melhor golpe', () => {
+    const on = new CoachSession({ voluntarySwitches: true });
+    on.feedAll(readFileSync(REAL_LOG, 'utf8').split('\n'));
+    const onAdvices = on.history as Advice[];
+    const reqs = decisionRequests();
+    let checked = 0;
+    onAdvices.forEach((a, i) => {
+      if (a.status !== 'switch' || a.basis !== 'busca de um turno') return;
+      const req = reqs[i]!;
+      expect(req.forceSwitch?.some(Boolean) ?? false).toBe(false);
+      expect(a.slot).toBeGreaterThanOrEqual(1);
+      expect(a.slot).toBeLessThanOrEqual(req.side.pokemon.length);
+      expect(req.side.pokemon[a.slot - 1]!.active).not.toBe(true);
+      expect(req.side.pokemon[a.slot - 1]!.condition).not.toMatch(/fnt/);
+      expect(a.score).toBeGreaterThan(a.bestMoveValue!);
+      checked++;
+    });
+    // Nota: o log real pode não ter troca voluntária; a regra acima vale para as que existem.
+    void checked;
   });
 
   it('toda jogada sugerida está entre os golpes do próprio pedido e não é desabilitada', () => {

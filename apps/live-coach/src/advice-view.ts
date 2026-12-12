@@ -14,6 +14,19 @@ export interface AdviceRow {
 
 function rowFor(a: Advice, index: number): AdviceRow {
   if (a.status === 'switch') {
+    if (a.basis === 'busca de um turno') {
+      return {
+        key: `w${index}`,
+        turn: a.turn,
+        headline: `Trocar para ${a.species} (busca de um turno)`,
+        tone: 'suggested',
+        details: [
+          `Valor da troca: ${a.score.toFixed(2)} × melhor golpe: ${(a.bestMoveValue ?? 0).toFixed(2)} (modo médio)`,
+          ...a.notes,
+          'Valor esperado de um turno, com a resposta do adversário modelada; não é busca multi-turno',
+        ],
+      };
+    }
     return {
       key: `w${index}`,
       turn: a.turn,

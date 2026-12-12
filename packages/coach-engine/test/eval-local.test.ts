@@ -24,6 +24,10 @@ const OPPONENT = (process.env.COACH_EVAL_OPPONENT ?? 'default') as 'default' | '
 const VARIANT = (process.env.COACH_EVAL_VARIANT ?? 'worst') as 'worst' | 'average' | 'none';
 /** Etapa: 'tune' (ajuste) ou 'validate' (validação, partidas novas). */
 const STAGE = process.env.COACH_EVAL_STAGE ?? 'tune';
+/** Etiqueta da versão do motor (ex.: 'sw' = com trocas voluntárias). Não sobrescreve resultados antigos. */
+const TAG = process.env.COACH_EVAL_TAG ?? '';
+/** Trocas voluntárias do coach (padrão: desligado). */
+const SWITCHES = process.env.COACH_EVAL_SWITCHES === '1';
 const GEN = 9 as const;
 
 interface RequestMoveLike { move: string; disabled?: boolean }
@@ -67,15 +71,17 @@ interface GameResult {
   turns: number;
   coachSuggested: number;
   coachSwitches: number;
+  coachVoluntarySwitches: number;
   coachFallbackDefault: number;
 }
 
 function playOne(game: number): Promise<GameResult> {
   return new Promise((resolve_, reject) => {
-    const session = new CoachSession({ opponent: VARIANT });
+    const session = new CoachSession({ opponent: VARIANT, voluntarySwitches: SWITCHES });
     const sessionB = new CoachSession(); // só para ler o estado quando B é greedy
     let suggested = 0;
     let switches = 0;
+    let voluntary = 0;
     let fallback = 0;
     let winner: GameResult['winner'] = 'indefinido';
     let loggedA = false;
@@ -88,7 +94,7 @@ function playOne(game: number): Promise<GameResult> {
       winner = w;
       a.close();
       b.close();
-      resolve_({ game, winner, turns: session.battleState.turn, coachSuggested: suggested, coachSwitches: switches, coachFallbackDefault: fallback });
+      resolve_({ game, winner, turns: session.battleState.turn, coachSuggested: suggested, coachSwitches: switches, coachVoluntarySwitches: voluntary, coachFallbackDefault: fallback });
     };
     const timer = setTimeout(() => done('indefinido'), 120_000);
 
@@ -136,6 +142,7 @@ function playOne(game: number): Promise<GameResult> {
               if (advice && advice.status === 'switch') {
                 choice = `switch ${advice.slot}`;
                 switches++;
+                if (advice.basis === 'busca de um turno') voluntary++;
               } else if (advice && advice.status === 'suggested') {
                 const idx = reqJson.active?.[0]?.moves.findIndex((m) => m.move === advice.move) ?? -1;
                 if (idx >= 0) {
@@ -223,12 +230,13 @@ describe.skipIf(!URL_)('avaliação offline do coach (servidor local)', () => {
         wilson95: [lo, hi],
         suggestionsFollowed: results.reduce((s, r) => s + r.coachSuggested, 0),
         switchesFollowed: results.reduce((s, r) => s + r.coachSwitches, 0),
+        voluntarySwitchesFollowed: results.reduce((s, r) => s + r.coachVoluntarySwitches, 0),
         fallbackToDefault: results.reduce((s, r) => s + r.coachFallbackDefault, 0),
         results,
       };
-      const file = `coach-eval-${OPPONENT}-${VARIANT}-${STAGE}.json`;
-      writeFileSync(resolve(__dirname, '../../../docs/evidence', file), JSON.stringify({ opponent: OPPONENT, variant: VARIANT, stage: STAGE, ...summary }, null, 2) + '\n');
-      console.log('EVAL', JSON.stringify({ opponent: OPPONENT, variant: VARIANT, stage: STAGE, games: summary.games, decided: summary.decided, wins, rate: summary.coachWinRate, ci: [lo.toFixed(3), hi.toFixed(3)] }));
+      const file = `coach-eval-${OPPONENT}-${VARIANT}-${STAGE}${TAG ? `-${TAG}` : ''}.json`;
+      writeFileSync(resolve(__dirname, '../../../docs/evidence', file), JSON.stringify({ opponent: OPPONENT, variant: VARIANT, stage: STAGE, tag: TAG, ...summary }, null, 2) + '\n');
+      console.log('EVAL', JSON.stringify({ opponent: OPPONENT, variant: VARIANT, stage: STAGE, tag: TAG, switchesFollowed: summary.switchesFollowed, voluntary: summary.voluntarySwitchesFollowed, games: summary.games, decided: summary.decided, wins, rate: summary.coachWinRate, ci: [lo.toFixed(3), hi.toFixed(3)] }));
       expect(results.length).toBe(GAMES);
     },
     1_800_000,

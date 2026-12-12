@@ -69,8 +69,20 @@ export interface Decision {
   best: string;
 }
 
+/** Troca voluntária candidata: Pokémon que entra (HP e stats do próprio time). */
+export interface SwitchCandidate {
+  /** Identificador do candidato (ex.: `switch:3`). */
+  key: string;
+  side: Side;
+}
+
 export interface SearchReport {
   decisions: Record<DamageMode, Decision>;
+  /**
+   * Valor de cada troca voluntária por modo de dano (vazio se não houver candidatos).
+   * Trocar gasta o turno: o adversário ataca quem entra e nós não atacamos.
+   */
+  switches: Record<DamageMode, Record<string, number>>;
   /** Melhor golpe em todos os modos de dano, se houver consenso. */
   robustBest: string | null;
   /** Nós de folha avaliados. */
@@ -280,17 +292,87 @@ function turnValueNoCounter(
   return total;
 }
 
+/**
+ * Valor de trocar para `candidate` em um turno. Não causamos dano; o adversário
+ * age contra quem entra, com as mesmas hipóteses, acurácia e modelo de resposta
+ * ('worst' | 'average' | 'none') dos golpes.
+ */
+function switchValue(
+  input: DuelInput,
+  candidate: SwitchCandidate,
+  mode: DamageMode,
+  opponent: OpponentModel,
+  assumptions: Set<string>,
+  counter: { nodes: number },
+): number {
+  const totalWeight = input.hypotheses.reduce((acc, h) => acc + h.weight, 0);
+  let expected = 0;
+  for (const h of input.hypotheses) {
+    const w = h.weight / totalWeight;
+    const theirNames = opponent === 'none' ? [] : damaging(input.gen, h.moves);
+    const hpIn = candidate.side.hp;
+    if (theirNames.length === 0) {
+      counter.nodes++;
+      expected += w * evaluate({ us: hpIn, them: input.themHp });
+      continue;
+    }
+    const theirs = optionsFor(input.gen, h.combatant, candidate.side.combatant, theirNames);
+    const values: number[] = [];
+    for (const t of theirs) {
+      // Golpe do adversário contra quem entra: acerta com p = accuracy.
+      let v = 0;
+      for (const hits of [true, false]) {
+        const p = hits ? t.accuracy : 1 - t.accuracy;
+        if (p === 0) continue;
+        const us = hits ? hpIn - pick(mode, t.frac) : hpIn;
+        counter.nodes++;
+        v += p * evaluate({ us, them: input.themHp });
+      }
+      values.push(v);
+    }
+    if (opponent === 'average') {
+      expected += w * (values.reduce((a, b) => a + b, 0) / values.length);
+    } else {
+      expected += w * Math.min(...values);
+    }
+  }
+  if (opponent === 'none') assumptions.add('troca voluntária sem resposta modelada (variante none)');
+  return expected;
+}
+
+/** Valores das trocas voluntárias por modo de dano. */
+export function switchValues(
+  input: DuelInput,
+  candidates: SwitchCandidate[],
+  opponent: OpponentModel = 'worst',
+): { byMode: Record<DamageMode, Record<string, number>>; assumptions: string[] } {
+  const assumptions = new Set<string>();
+  const counter = { nodes: 0 };
+  const byMode = { min: {}, mid: {}, max: {} } as Record<DamageMode, Record<string, number>>;
+  for (const m of ['min', 'mid', 'max'] as const) {
+    for (const c of candidates) byMode[m][c.key] = switchValue(input, c, m, opponent, assumptions, counter);
+  }
+  return { byMode, assumptions: [...assumptions] };
+}
+
 /** Busca completa: decide nos três modos de dano e reporta robustez. */
-export function searchTurn(input: DuelInput, options: { opponent?: OpponentModel } = {}): SearchReport {
+export function searchTurn(
+  input: DuelInput,
+  options: { opponent?: OpponentModel; switches?: SwitchCandidate[] } = {},
+): SearchReport {
   validate(input);
+  const opponent = options.opponent ?? 'worst';
   const assumptions = new Set<string>();
   const counter = { nodes: 0 };
   const modes: DamageMode[] = ['min', 'mid', 'max'];
   const decisions = {} as Record<DamageMode, Decision>;
-  for (const m of modes) decisions[m] = decideMode(input, m, assumptions, counter, options.opponent ?? 'worst');
+  for (const m of modes) decisions[m] = decideMode(input, m, assumptions, counter, opponent);
   const bests = new Set(modes.map((m) => decisions[m].best));
+  const sw = switchValues(input, options.switches ?? [], opponent);
+  for (const a of sw.assumptions) assumptions.add(a);
   return {
     decisions,
+    switches: sw.byMode,
     robustBest: bests.size === 1 ? decisions.mid.best : null,
     nodes: counter.nodes,
     assumptions: [...assumptions],
