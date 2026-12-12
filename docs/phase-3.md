@@ -58,3 +58,30 @@ Critérios:
 | 9 | Testes e typecheck limpos | Cumprido nesta execução |
 
 Limitações da 3a: um turno; golpes de status ignorados (não há efeito modelado); sem trocas, sem atualização de crença, sem MCTS. A referência ingênua do critério 3 usa ordem fixa (nosso golpe primeiro), o que é menos geral que o motor.
+
+## Ponte estado → busca (3a, complemento)
+
+`packages/strategic-search/src/from-state.ts` (`duelFromState`) monta o `DuelInput`
+a partir de um `BattleState` observado. É função pura e não envia nada ao servidor.
+
+- Nossos golpes vêm do pedido de decisão, não do estado.
+- O adversário é modelado só com os golpes já observados, peso 1. Golpes não
+  revelados são ignorados, então a busca é **otimista** sobre a resposta do
+  adversário até existir o modelo de conjuntos (Fase 4). Isso está registrado em
+  `assumptions`.
+- Item só entra quando revelado. EV de Speed nosso desconhecido vira faixa 0–252.
+- Estado sem Pokémon ativo lança `StateNotReadyError`; não há valor inventado.
+
+Testes: `packages/strategic-search/test/from-state.test.ts` (6 testes, log de
+protocolo mínimo inline).
+
+### Problema de ambiente encontrado nesta etapa
+
+Dois testes da Foundation dependem de `fixtures/live-local/battle-gen9randombattle-2.log`
+(`packages/battle-state/test/live-log.test.ts` e `apps/live-coach/test/view.test.tsx`).
+Esse arquivo é ignorado pelo `.gitignore` (`*.log`) e **não está no workspace atual**.
+Não é possível regenerá-lo com `fixtures:regenerate`: ele veio de uma partida real no
+servidor local com um harness de `/choose`, cujo diretório em `/tmp` também não existe mais.
+Essas duas suítes estão **falhando por falta de arquivo**, não por defeito de código.
+Não foram alteradas para passar. Correção pendente: regravar o log com o servidor local
+(`pokemon-showdown@0.11.11`) e um harness, ou versionar o log.

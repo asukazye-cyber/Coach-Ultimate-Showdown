@@ -5,10 +5,17 @@
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
-  "exports": { ".": { "types": "./src/index.ts", "default": "./src/index.ts" } },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
   "dependencies": {
     "@coach/data": "*",
     "@coach/damage-engine": "*",
-    "@coach/speed-engine": "*"
+    "@coach/speed-engine": "*",
+    "@coach/battle-state": "*",
+    "@coach/battle-parser": "*"
   }
 }

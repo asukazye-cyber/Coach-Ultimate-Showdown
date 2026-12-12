@@ -21,6 +21,7 @@ import { estimateDamageCached, type Combatant } from '@coach/damage-engine';
 import { moveFirst, speedRange, type SpeedInput } from '@coach/speed-engine';
 
 export type DamageMode = 'min' | 'mid' | 'max';
+export { duelFromState, StateNotReadyError, type FromStateOptions, type FromStateResult } from './from-state';
 
 export interface Hypothesis {
   id: string;
