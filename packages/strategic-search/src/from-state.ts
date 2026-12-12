@@ -32,6 +32,11 @@ export interface FromStateOptions {
   ourExactSpeed?: number;
   /** Nosso item (revelado a nós pelo pedido, não pelo estado). */
   ourItem?: string;
+  /**
+   * Prior de papéis do adversário (ex.: Random Battle). Cada papel vira uma hipótese
+   * com peso uniforme DECLARADO. Os golpes observados sempre entram na hipótese.
+   */
+  opponentRoles?: Array<{ id: string; moves: string[] }>;
 }
 
 export interface FromStateResult {
@@ -110,14 +115,29 @@ export function duelFromState(state: BattleState, opts: FromStateOptions): FromS
   assumptions.push('Speed do adversário em faixa (EV e natureza não observados)');
 
   const observed = theirs.moves.map((m) => m.name);
-  const hypothesis: Hypothesis = {
-    id: 'observado',
-    weight: 1,
-    combatant: theirCombatant,
-    moves: observed.length ? observed : [],
-    speed: theirSpeed,
-  };
-  if (observed.length === 0) assumptions.push('adversário sem golpes observados: sem resposta modelada');
+  const hypotheses: Hypothesis[] = [];
+  if (opts.opponentRoles && opts.opponentRoles.length > 0) {
+    const n = opts.opponentRoles.length;
+    for (const role of opts.opponentRoles) {
+      hypotheses.push({
+        id: role.id,
+        weight: 1 / n,
+        combatant: theirCombatant,
+        moves: [...new Set([...observed, ...role.moves])],
+        speed: theirSpeed,
+      });
+    }
+    assumptions.push(`adversário: ${n} papéis do prior de conjuntos, peso uniforme declarado (não observado)`);
+  } else {
+    hypotheses.push({
+      id: 'observado',
+      weight: 1,
+      combatant: theirCombatant,
+      moves: observed,
+      speed: theirSpeed,
+    });
+    if (observed.length === 0) assumptions.push('adversário sem golpes observados: sem resposta modelada');
+  }
 
   const us: DuelSide = {
     combatant: ourCombatant,
@@ -131,7 +151,7 @@ export function duelFromState(state: BattleState, opts: FromStateOptions): FromS
       gen,
       us,
       themHp: hpFraction(theirs),
-      hypotheses: [hypothesis],
+      hypotheses,
     },
     assumptions,
   };

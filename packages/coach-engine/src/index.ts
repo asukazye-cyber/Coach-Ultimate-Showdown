@@ -12,7 +12,7 @@
  */
 import { parseLine } from '@coach/battle-parser';
 import { applyEvent, createBattleState, type BattleState } from '@coach/battle-state';
-import { getMove } from '@coach/data';
+import { getMove, randbatsPrior } from '@coach/data';
 import { duelFromState, searchTurn, StateNotReadyError, type SearchReport } from '@coach/strategic-search';
 import { Dex } from '@pkmn/dex';
 
@@ -50,9 +50,14 @@ export type Advice =
       /** Golpes deixados de fora (desabilitados, desconhecidos ou de status). */
       excluded: string[];
       /**
-       * Falso quando o adversário não tem golpe ofensivo observado: a busca então não
-       * modela resposta alguma, e a sugestão vira só "maior dano". Confiança baixa.
+       * De onde vem a modelagem da resposta do adversário:
+       * - 'prior de conjuntos': papéis da Random Battle gen 9 (possibilidades, não fato);
+       * - 'observado': só golpes já revelados;
+       * - 'nenhum': sem golpe conhecido. A busca não modela resposta; a sugestão vira só
+       *   "maior dano" e deve ser lida com cautela.
        */
+      opponentBasis: 'prior de conjuntos' | 'observado' | 'nenhum';
+      /** Atalho: verdadeiro quando `opponentBasis !== 'nenhum'`. */
       opponentModelled: boolean;
       /** Suposições da busca e do estado. Sempre explícitas. */
       assumptions: string[];
@@ -68,6 +73,25 @@ function parseCondition(cond: string | undefined): { current: number; max: numbe
   const current = Number(m[1]);
   const max = Number(m[2]);
   return max > 0 ? { current, max } : undefined;
+}
+
+/** Formatos cujo prior de conjuntos é válido: Random Battle gen 9 (dados do servidor). */
+const RANDBATS_GEN9 = /^\[Gen 9\] (Unrated )?Random Battle$/;
+
+function opponentPrior(state: BattleState, ourSide: string, gen: number) {
+  if (gen !== 9 || !RANDBATS_GEN9.test(state.tier.value ?? '')) return undefined;
+  const other = (Object.keys(state.sides) as Array<keyof typeof state.sides>).find((s) => s !== ourSide);
+  const side = other ? state.sides[other] : undefined;
+  const idx = side ? Object.values(side.active)[0] : undefined;
+  const species = idx !== undefined ? side!.team[idx]?.species.value : undefined;
+  if (!species) return undefined;
+  const prior = randbatsPrior(species);
+  if (!prior) return undefined;
+  return prior.roles.map((r) => ({
+    id: r.role,
+    // Só golpes que o motor conhece; os demais são excluídos da hipótese.
+    moves: r.moves.filter((m) => getMove(gen as 9, m) !== undefined),
+  }));
 }
 
 function itemName(id: string | undefined): string | undefined {
@@ -157,6 +181,7 @@ export class CoachSession {
 
     // Qualquer falha de cálculo vira um pulo explícito. Nunca derruba o fluxo ao vivo
     // (o cliente do jogador continua recebendo mensagens).
+    const roles = opponentPrior(this.state, ourSide, gen);
     let input;
     try {
       input = duelFromState(this.state, {
@@ -167,6 +192,7 @@ export class CoachSession {
           : {}),
         ...(ourPokemon?.stats?.spe !== undefined ? { ourExactSpeed: ourPokemon.stats.spe } : {}),
         ...(itemName(ourPokemon?.item) ? { ourItem: itemName(ourPokemon?.item)! } : {}),
+        ...(roles ? { opponentRoles: roles } : {}),
       });
     } catch (err) {
       const why = err instanceof StateNotReadyError ? err.message : `cálculo indisponível: ${(err as Error).message}`;
@@ -180,7 +206,13 @@ export class CoachSession {
       return this.push({ status: 'skipped', turn, reason: `busca indisponível: ${(err as Error).message}` });
     }
     const mid = report.decisions.mid;
-    const opponentModelled = input.input.hypotheses.some((h) => h.moves.length > 0);
+    const modelled = input.input.hypotheses.some((h) => h.moves.length > 0);
+    const opponentBasis: 'prior de conjuntos' | 'observado' | 'nenhum' = !modelled
+      ? 'nenhum'
+      : roles
+        ? 'prior de conjuntos'
+        : 'observado';
+    const opponentModelled = opponentBasis !== 'nenhum';
     const advice: Advice = {
       status: 'suggested',
       turn,
@@ -188,6 +220,7 @@ export class CoachSession {
       robust: report.robustBest !== null,
       values: mid.values,
       excluded,
+      opponentBasis,
       opponentModelled,
       assumptions: [...input.assumptions, ...report.assumptions],
       nodes: report.nodes,

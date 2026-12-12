@@ -15,10 +15,18 @@ describe('sugestões do coach na interface (somente leitura)', () => {
     expect(rows).toHaveLength(nonWait);
   });
 
-  it('turno 1 (adversário sem golpe observado) aparece com confiança baixa e a razão', () => {
+  it('turno 1 usa prior de conjuntos, e a tela diz que não é observado', () => {
     const first = rows.find((r) => r.turn === 1)!;
+    expect(first.tone).toBe('suggested');
+    expect(first.details[0]).toContain('prior de conjuntos');
+    expect(first.details[0]).toContain('não observado');
+  });
+
+  it('sem prior e sem golpe observado, a linha continua com confiança baixa', () => {
+    const rowsNoTier = adviceRowsFromLog(LOG.replace('|tier|[Gen 9] Random Battle', '|tier|Outro formato'));
+    const first = rowsNoTier.find((r) => r.turn === 1)!;
     expect(first.tone).toBe('weak');
-    expect(first.details.some((d) => d.includes('confiança baixa'))).toBe(true);
+    expect(first.details[0]).toContain('confiança baixa');
   });
 
   it('trocas forçadas aparecem como sem sugestão, com o motivo', () => {

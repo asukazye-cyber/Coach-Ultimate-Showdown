@@ -93,3 +93,5 @@ export function calcSpeciesName(gen: number, name: string): string {
   if (base.exists && (base.cosmeticFormes ?? []).includes(info.name)) return base.name;
   return name;
 }
+
+export { randbatsPrior, type RandbatsRole, type RandbatsSpecies } from './randbats';

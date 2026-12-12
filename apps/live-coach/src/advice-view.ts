@@ -16,11 +16,17 @@ function rowFor(a: Advice, index: number): AdviceRow {
   if (a.status === 'skipped') {
     return { key: `s${index}`, turn: a.turn, headline: 'Sem sugestão', tone: 'skipped', details: [a.reason] };
   }
+  const basisLine =
+    a.opponentBasis === 'prior de conjuntos'
+      ? 'Adversário: prior de conjuntos da Random Battle (possibilidades, não observado)'
+      : a.opponentBasis === 'observado'
+        ? 'Adversário: golpes observados'
+        : 'Adversário sem golpe conhecido: sugestão só por dano, confiança baixa';
   const ranked = Object.entries(a.values).sort((x, y) => y[1] - x[1]);
   const details = [
+    basisLine,
     ...ranked.map(([name, v]) => `${name}: valor esperado ${v.toFixed(2)}`),
     ...(a.excluded.length ? [`Fora da análise: ${a.excluded.join('; ')}`] : []),
-    ...(!a.opponentModelled ? ['Adversário sem golpe observado: sugestão só por dano, confiança baixa'] : []),
     ...(!a.robust ? ['Sem decisão robusta: a melhor jogada muda entre os cenários de dano'] : []),
     ...a.assumptions.map((s) => `Suposição: ${s}`),
   ];

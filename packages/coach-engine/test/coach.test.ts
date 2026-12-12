@@ -214,3 +214,38 @@ describe('Live Coach: robustez no fluxo ao vivo', () => {
     expect(s.battleState.turn).toBe(2);
   });
 });
+
+describe('Live Coach: prior de conjuntos (Random Battle gen 9)', () => {
+  const lines = (tier: string) => [
+    '|gen|9', `|tier|${tier}`, '|player|p1|BotA|1|', '|player|p2|BotB|2|', '|start',
+    '|switch|p1a: Garchomp|Garchomp, L50, M|310/310',
+    '|switch|p2a: Corviknight|Corviknight, L80, M|300/300',
+    '|turn|1',
+  ];
+  const req = `|request|${JSON.stringify(ourActive([{ move: 'Earthquake' }]))}`;
+
+  it('em Random Battle gen 9 o adversário é modelado pelo prior (não observado)', () => {
+    const s = new CoachSession();
+    s.feedAll(lines('[Gen 9] Random Battle'));
+    const a = s.feed(req) as Extract<Advice, { status: 'suggested' }>;
+    expect(a.opponentBasis).toBe('prior de conjuntos');
+    expect(a.opponentModelled).toBe(true);
+    expect(a.assumptions.some((x) => x.includes('papéis do prior'))).toBe(true);
+  });
+
+  it('em outro formato não há prior: sem golpe observado, a base é "nenhum"', () => {
+    const s = new CoachSession();
+    s.feedAll(lines('[Gen 9] OU'));
+    const a = s.feed(req) as Extract<Advice, { status: 'suggested' }>;
+    expect(a.opponentBasis).toBe('nenhum');
+    expect(a.opponentModelled).toBe(false);
+  });
+
+  it('em outro formato com golpe observado, a base é "observado"', () => {
+    const s = new CoachSession();
+    s.feedAll(lines('[Gen 9] OU'));
+    s.feed('|move|p2a: Corviknight|Brave Bird|p1a: Garchomp');
+    const a = s.feed(req) as Extract<Advice, { status: 'suggested' }>;
+    expect(a.opponentBasis).toBe('observado');
+  });
+});

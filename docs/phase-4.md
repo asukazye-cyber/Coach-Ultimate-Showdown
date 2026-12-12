@@ -89,3 +89,36 @@ que decide).
 - Testes: `apps/live-coach/test/advice.test.tsx` (5 testes). Build de produção ok.
 - **Ainda não feito (4b):** ponte WebSocket para atualização ao vivo e conexão de partida
   real na interface. Depende de decisão sobre como o jogador conecta a própria conta (ver mensagem de status).
+
+## Prior de conjuntos da Random Battle (gen 9)
+
+- `packages/data/randbats/gen9-sets.json`: cópia do `sets.json` do pacote
+  `pokemon-showdown@0.11.11` (MIT). Ver `packages/data/randbats/README.md`.
+- O coach usa esse prior **somente** em `[Gen 9] Random Battle` / `Unrated Random Battle`.
+  Cada papel da espécie ativa do adversário vira uma hipótese, com peso uniforme declarado.
+  Os golpes observados sempre entram. Em todos os turnos do log real a origem passou a
+  ser `prior de conjuntos` (antes, turnos sem golpe observado eram `nenhum`).
+- É prior, não fato: a sugestão diz de onde veio. Não há EV nem item no prior.
+
+## Avaliação offline (laboratório, servidor local)
+
+- Script: `packages/coach-engine/test/eval-local.test.ts` (ativo só com `COACH_EVAL_URL`).
+  O coach escolhe a jogada; **quem envia é o harness de teste**, no servidor local.
+  O coach em si não envia nada. Não é ladder, não conecta ao Showdown público.
+- Adversário base: sempre `default` (um jogador trivial).
+- Resultado (`docs/evidence/coach-eval-local.json`): **coach 57 × 3 base, em 60 partidas**.
+  Taxa 95%, intervalo de Wilson 95%: 86,3%–98,3%.
+- Decisões: 1.539 seguindo a sugestão do coach e 271 caindo em `default`
+  (principalmente trocas forçadas, que o coach não modela).
+
+### O que esse resultado NÃO prova
+
+- **Não mostra que o coach está no potencial máximo.** O jogador base é trivial. Vencê-lo
+  mede que o coach joga de forma razoável, não que é forte.
+- Não há baseline mais forte (ex.: "maior dano esperado" pelo próprio motor) nem humanos.
+- Não há aprendizado: a busca é escrita à mão. Não existe treino nem ajuste de parâmetros.
+- Trocas não são modeladas (são `default` no harness).
+- Amostra de 60 partidas em um único formato, em um snapshot de dados.
+
+Próximo passo para medir de verdade: baseline "maior dano esperado" (greedy) e,
+depois, comparar variantes do coach contra ele.
